@@ -103,6 +103,21 @@ Status OPEN unless stated. "Narrowed" means a backend decision answered part of 
 | Q-016 | Stops are ordered waypoints, not driver steps. Whether the job screen lists them depends only on the job DTO (Q-004). | D-039 | DRV-F05. |
 | Q-019 | The token lives 30 days and is never refreshed in v1. A 401 means sign in again. | D-095 (4) | `ARCHITECTURE.md` section 6, DRV-F01. |
 
+### 4a. Answers given by the owner in conversation (December 1, 2026)
+
+The owner answered in the planning conversation. The answers are copied here so the repository is the record; the entries above stay unchanged.
+
+| ID | Answer | Effect on this project |
+| --- | --- | --- |
+| P-01 | Approved. The package set in `01_ARCHITECTURE/TECH_STACK.md` may be used. | T-00 added `very_good_analysis`; T-01 added `dio`, `logger`, `equatable` and `http_mock_adapter`. Nothing outside that list may be added. |
+| Q-002 | Poll `GET /active-job` every 15 seconds in the foreground while online or holding a job; not otherwise. The assignment push also triggers an immediate refresh. | T-05. The interval belongs to the polling Bloc, not to `core`. |
+| Q-029 | Neutral Material 3 theme until design inputs arrive. Brand colors, dark theme and dynamic color stay open. | T-03. No colors or theme values are invented before then. |
+
+| Task | Plan approved |
+| --- | --- |
+| T-00 | Owner approved (chat, December 1, 2026). Splits B, C and D stay deferred (Q-001, CI provider, environment URLs). |
+| T-01 | Owner approved (chat, December 1, 2026), including the `AppFailure` base-class name. |
+
 ## 5. Findings: decisions versus the files received
 
 | ID | Finding | Action |
@@ -112,3 +127,9 @@ Status OPEN unless stated. "Narrowed" means a backend decision answered part of 
 | F-3 | Story D-8 asks for "tracked work and pay records". D-166 and D-033 limit this to an admin-only activity view and the availability log. | DRV-F12 narrows to history only (Q-008). |
 | F-4 | Story D-1 mentions a licence number and document on the profile. D-128 and D-167 defer and hide licence data. | DRV-F02 shows no licence data. |
 | F-5 | Real FCM, Stripe, Firebase and SMTP are the owner's final phase (D-149, D-150). End-to-end device tests before then run against fakes. | Plan T-15 with a fake push; repeat against the real provider before release. |
+
+## 6. Questions raised while implementing (agent, awaiting the owner)
+
+| ID | Question | State of the code | Blocks |
+| --- | --- | --- | --- |
+| O-1 | `ERROR_MAP.md` says an unknown `error_code` maps to "the failure of its HTTP status class", but 409 has two documented failures (`INVALID_STATE`, `CONFLICT`) and a third case is recorded for `PATCH /availability` (same availability, no change). Which failure should an unknown or absent code on 409 produce? | `ErrorMapper` falls through to `UnknownFailure`; no 409-specific guess is made. `INVALID_STATE` and `CONFLICT` still map by code. | Only a later 409 route (T-04, T-07, T-08, T-09). Nothing in T-00 or T-01 depends on it. |

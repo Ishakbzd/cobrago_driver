@@ -7,12 +7,16 @@ environment:
   sdk: ^3.11.5
 
 dependencies:
+  dio: ^5.11.1
+  equatable: ^3.0.0
   flutter:
     sdk: flutter
+  logger: ^2.8.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  http_mock_adapter: ^0.6.1
   very_good_analysis: ^10.2.0
 
 flutter:

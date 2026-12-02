@@ -6,7 +6,7 @@ The agent updates this file. It is the memory of the project across sessions. St
 
 | Task | Title | Status | Notes |
 | --- | --- | --- | --- |
-| T-00 | Project skeleton, lints, CI, flavors | IN PROGRESS | Owner approved T-00/T-01 (chat, 2026-12-01). Write-ahead: `pubspec.yaml`, `pubspec.lock`, `analysis_options.yaml`, `lib/main.dart`, `lib/app.dart`, `lib/core/config/app_config.dart`, `test/core/config/app_config_test.dart`, `test/app_test.dart`, `README.md`, delete `test/widget_test.dart`. Blocked parts deferred: Q-001 platform/orientation, CI workflow, env URL files. |
+| T-00 | Project skeleton, lints, CI, flavors | DONE | Split A done and committed (`7c0fa11`): strict lints, `AppConfig`, bootstrap + placeholder app, README, gate commands. Splits B, C and D remain BLOCKED: B waits on Q-001 (platforms, minimum OS, orientation), C on the CI provider and which workflows are allowed, D on the dev/staging/prod `API_BASE_URL` values. No manifest, gradle or CI file was touched. |
 | T-01 | Core network, envelope, error mapping | IN PROGRESS | Owner approved T-00/T-01 (chat, 2026-12-01). Write-ahead: `lib/core/{error,money,time,logging,network}/*.dart`, `test/core/{error,money,time,logging,network}/*_test.dart`, `test/helpers/*.dart`, `test/fixtures/api/{errors,envelope}/*.json`, `pubspec.yaml`, `pubspec.lock`. Protected modules created with owner approval. |
 | T-02 | Secure storage and auth (login, sessions) | PENDING | |
 | T-03 | App shell: router, theme, localization | PENDING | Theme waits for Q-029 (design inputs) |
@@ -31,3 +31,13 @@ Session log, December 1, 2026 (planning only, no code written):
 - Owner answers received in the planning conversation but **not yet recorded in `DECISIONS.md`**: package stack approved (P-01), polling 15 seconds (Q-002), neutral Material 3 theme (Q-029). `STATUS.md` is not the place for these; they need an owner entry in `DECISIONS.md`.
 - Q-001 was supplied as a placeholder (`[target devices and OS, orientation]`), so it is still unanswered.
 - Nothing may enter implement-task until the documents are APPROVED and P-01 is approved (`IMPLEMENTATION_ORDER.md` gate 1).
+
+Session log, December 1, 2026 (implementation of T-00 split A and T-01):
+
+- Owner approved T-00 and T-01 in chat. The approval, and the owner's answers to P-01, Q-002 and Q-029, are now recorded in `DECISIONS.md` section 4a. A new question, O-1 (unknown code on 409), is in section 6.
+- Git was initialised, the remote `https://github.com/Ishakbzd/cobrago_driver.git` added, and `7c0fa11 T-00: project skeleton, strict lints, build-time config` committed. Nothing is pushed yet.
+- Gate after T-01: `dart format --set-exit-if-changed .` → 30 files, 0 changed, exit 0; `flutter analyze` → "No issues found!"; `flutter test --coverage` → 57 tests passed.
+- T-01 also created the protected modules `lib/core/network` and `lib/core/error`; the owner's plan approval is the review for them.
+- Deliberate deviations from the T-01 plan, both reported: the `Clock` interface gained `since(DateTime)` because the analyzer's `one_member_abstracts` rule rejected a one-method interface, and test 26 (unknown code on 409) asserts `UnknownFailure` instead of being left unwritten, because the mapper still has to return something for that case. O-1 records the question.
+- Still DRAFT: every document under `PROJECT_DOCUMENTATION/`, and `DECISIONS.md`. Implementation continues on the owner's chat approval only; nothing is owner-VERIFIED.
+- Not enforced: the coverage floor (no approved lcov tool), and the `core/storage` token store, `core/sync` outbox and `core/error` mapper final review do not exist beyond the mapper.

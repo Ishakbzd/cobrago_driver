@@ -1,0 +1,1 @@
+﻿{"success":false,"message":"The given data was invalid.","data":null,"error_code":"VALIDATION_ERROR","errors":{"identifier":["The identifier field is required."],"password":["The password field is required."]}}
