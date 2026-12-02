@@ -1,0 +1,16 @@
+# Strict lint baseline for the Driver app. Rules are never disabled to make a
+# build pass; see `AGENTS.md` and `PROJECT_DOCUMENTATION/01_ARCHITECTURE/TECH_STACK.md`.
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    public_member_api_docs: false
