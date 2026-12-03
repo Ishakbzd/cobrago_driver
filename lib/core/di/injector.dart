@@ -4,6 +4,7 @@ import 'package:cobrago_driver/core/network/auth_interceptor.dart';
 import 'package:cobrago_driver/core/network/dio_factory.dart';
 import 'package:cobrago_driver/core/network/session_signals.dart';
 import 'package:cobrago_driver/core/storage/token_store.dart';
+import 'package:cobrago_driver/core/time/iqaluit_time.dart';
 import 'package:cobrago_driver/features/auth_session/data/auth_remote_data_source.dart';
 import 'package:cobrago_driver/features/auth_session/data/auth_repository_impl.dart';
 import 'package:cobrago_driver/features/auth_session/domain/auth_repository.dart';
@@ -38,6 +39,7 @@ Future<GetIt> configureDependencies({
     ..registerSingleton<FlutterSecureStorage>(storage)
     ..registerSingleton<TokenStore>(TokenStore(storage))
     ..registerSingleton<SessionSignals>(SessionSignals())
+    ..registerLazySingleton<IqaluitTime>(IqaluitTime.new)
     ..registerLazySingleton<Dio>(() {
       return const DioFactory().create(
         config: getIt<AppConfig>(),

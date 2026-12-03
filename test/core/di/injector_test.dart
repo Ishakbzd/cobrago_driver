@@ -4,6 +4,7 @@ import 'package:cobrago_driver/core/network/auth_interceptor.dart';
 import 'package:cobrago_driver/core/network/envelope_interceptor.dart';
 import 'package:cobrago_driver/core/network/logging_interceptor.dart';
 import 'package:cobrago_driver/core/storage/token_store.dart';
+import 'package:cobrago_driver/core/time/iqaluit_time.dart';
 import 'package:cobrago_driver/features/auth_session/domain/auth_repository.dart';
 import 'package:cobrago_driver/features/auth_session/domain/list_sessions.dart';
 import 'package:cobrago_driver/features/auth_session/domain/observe_auth_state.dart';
@@ -59,6 +60,7 @@ void main() {
     expect(container.isRegistered<ObserveAuthState>(), isTrue);
     expect(container.isRegistered<AuthBloc>(), isTrue);
     expect(container.isRegistered<SessionsBloc>(), isTrue);
+    expect(container.isRegistered<IqaluitTime>(), isTrue);
   });
 
   test('bootstrap retries a pending sign-out revoke once', () async {
