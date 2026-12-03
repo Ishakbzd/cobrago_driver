@@ -141,6 +141,27 @@ The owner approved the T-02 plan and chose the proposed answer for O-2 to O-7. T
 | O-6 | Hand-written `fromJson` for the two PARTIAL auth models until Q-012. | No `json_serializable`/`build_runner` codegen in T-02; models are small and will change. |
 | O-7 | T-02 is headless: pages and router guard move to T-03 with localization. | No sign-in/sessions/deactivated pages, no ARB, no `go_router` in T-02. |
 
+### 4c. T-03 plan answers (owner, December 2, 2026)
+
+The owner approved the T-03 plan with the instruction "next task: draft, approve, use proposal for
+OQ, execute" and chose every proposed answer. These are plan-approval answers; the `pubspec.yaml`
+change they enable is reviewed by the same approval.
+
+| ID | Answer | Effect |
+| --- | --- | --- |
+| O-8 | The route table and guard live in `lib/app/router.dart`, not `core/router`. | `core` keeps its no-feature rule; the composition root imports pages. |
+| O-9 | A minimal app-level home placeholder at `/` until T-05. | `lib/app/pages/home_page.dart`; the real home is T-05's. |
+| O-10 | `AuthSubmitting` and `AuthFailed` never redirect. | A failure (for example an offline "sign out everywhere", O-5) keeps the driver on the page. |
+| O-11 | `IqaluitTime` in `core/time` using the approved `timezone` and `intl` packages. | Session times display in America/Iqaluit, never the device zone. |
+| O-12 | One documented placeholder seed in `core/theme` until Q-029 is answered. | No brand value is invented; screens read colour roles only. |
+| O-13 | Generated localization is not committed; the gate runs `flutter gen-l10n`. | The output directory is gitignored and regenerated. |
+| O-14 | T-03 includes the sign-in, sessions and deactivated pages plus the shell. | No other feature screen is built. |
+| O-15 | The sign-in page carries the "no password recovery" note. | One calm line under the form (F01 section 2). |
+| O-16 | The Q-021 deactivated screen shape is final: message plus sign-out only. | Tests 36 and 37 pin it. |
+
+Q-001 remains open and does not block this task: T-03 touches no manifest, locks no orientation and
+adapts to every width. Q-029 remains answered as neutral until design inputs arrive.
+
 ## 6. Questions raised while implementing (agent, awaiting the owner)
 
 | ID | Question | State of the code | Blocks |
