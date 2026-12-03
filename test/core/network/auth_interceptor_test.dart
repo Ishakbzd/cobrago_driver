@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:cobrago_driver/core/config/app_config.dart';
 import 'package:cobrago_driver/core/logging/app_logger.dart';
@@ -12,37 +11,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../helpers/capturing_http_adapter.dart';
 import '../../helpers/capturing_log_output.dart';
 
 class MockTokenStore extends Mock implements TokenStore {}
-
-/// Returns a fixed status and body and remembers the request it received.
-class _CapturingAdapter implements HttpClientAdapter {
-  _CapturingAdapter({required this.statusCode, required this.body});
-
-  final int statusCode;
-  final Object body;
-  RequestOptions? lastRequest;
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    lastRequest = options;
-    return ResponseBody.fromString(
-      jsonEncode(body),
-      statusCode,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
 
 Map<String, dynamic> _fixture(String path) {
   return jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -70,7 +42,7 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(tokenStore: tokenStore, signals: signals),
       );
-    final adapter = _CapturingAdapter(
+    final adapter = CapturingHttpAdapter(
       statusCode: 200,
       body: _fixture('test/fixtures/api/envelope/success_object.json'),
     );
@@ -90,7 +62,7 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(tokenStore: tokenStore, signals: signals),
       );
-    final adapter = _CapturingAdapter(
+    final adapter = CapturingHttpAdapter(
       statusCode: 200,
       body: _fixture('test/fixtures/api/auth/login_success.json'),
     );
@@ -108,7 +80,7 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(tokenStore: tokenStore, signals: signals),
       );
-    final adapter = _CapturingAdapter(
+    final adapter = CapturingHttpAdapter(
       statusCode: 200,
       body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
     );
@@ -134,7 +106,7 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(tokenStore: tokenStore, signals: signals),
       )
-      ..httpClientAdapter = _CapturingAdapter(
+      ..httpClientAdapter = CapturingHttpAdapter(
         statusCode: 401,
         body: _fixture('test/fixtures/api/errors/unauthenticated.json'),
       );
@@ -157,7 +129,7 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(tokenStore: tokenStore, signals: signals),
       )
-      ..httpClientAdapter = _CapturingAdapter(
+      ..httpClientAdapter = CapturingHttpAdapter(
         statusCode: 401,
         body: _fixture('test/fixtures/api/errors/unauthenticated.json'),
       );
@@ -180,7 +152,7 @@ void main() {
       ..interceptors.add(
         AuthInterceptor(tokenStore: tokenStore, signals: signals),
       )
-      ..httpClientAdapter = _CapturingAdapter(
+      ..httpClientAdapter = CapturingHttpAdapter(
         statusCode: 403,
         body: _fixture('test/fixtures/api/errors/forbidden.json'),
       );
@@ -210,7 +182,7 @@ void main() {
         signals: signals,
       ),
       logger: AppLogger(name: 'http', level: AppLogLevel.debug, output: output),
-    )..httpClientAdapter = _CapturingAdapter(
+    )..httpClientAdapter = CapturingHttpAdapter(
       statusCode: 200,
       body: _fixture('test/fixtures/api/envelope/success_object.json'),
     );
