@@ -7,8 +7,8 @@ The agent updates this file. It is the memory of the project across sessions. St
 | Task | Title | Status | Notes |
 | --- | --- | --- | --- |
 | T-00 | Project skeleton, lints, CI, flavors | DONE | Split A done and committed (`7c0fa11`): strict lints, `AppConfig`, bootstrap + placeholder app, README, gate commands. Splits B, C and D remain BLOCKED: B waits on Q-001 (platforms, minimum OS, orientation), C on the CI provider and which workflows are allowed, D on the dev/staging/prod `API_BASE_URL` values. No manifest, gradle or CI file was touched. |
-| T-01 | Core network, envelope, error mapping | IN PROGRESS | Owner approved T-00/T-01 (chat, 2026-12-01). Write-ahead: `lib/core/{error,money,time,logging,network}/*.dart`, `test/core/{error,money,time,logging,network}/*_test.dart`, `test/helpers/*.dart`, `test/fixtures/api/{errors,envelope}/*.json`, `pubspec.yaml`, `pubspec.lock`. Protected modules created with owner approval. |
-| T-02 | Secure storage and auth (login, sessions) | IN PROGRESS | Owner approved the plan (chat, December 2, 2026); O-2 to O-7 answered with the proposals (`DECISIONS.md` section 4b). Write-ahead: `lib/core/storage/token_store.dart`, `lib/core/network/{auth_interceptor,session_signals}.dart`, `lib/core/di/injector.dart`, `lib/features/auth_session/{domain,data,presentation}/*.dart`, `test/features/auth_session/**/*_test.dart`, `test/core/{storage,network,di}/*_test.dart`, `test/helpers/fake_auth_repository.dart`, `test/fixtures/api/auth/*.json`, `lib/main.dart`, `pubspec.yaml`. Protected: `core/storage` and the auth interceptor created (plan approval = review). |
+| T-01 | Core network, envelope, error mapping | DONE | Committed `c8506d7` and pushed. Owner approved T-00/T-01 (chat, 2026-12-01). `core/network` and `core/error` created with owner approval. Gate: analyze clean, 57 tests. |
+| T-02 | Secure storage and auth (login, sessions) | DONE | Committed `8ae90a4` (domain `567b49b`, core `9edfa57`, data `4e2b7cb`, blocs `a5d5bbb`). Gate: format clean, `flutter analyze` "No issues found!", `flutter test --coverage` 129 passed. Token store, auth interceptor, session signals, full `auth_session` feature behind the UI, DI, async bootstrap. Protected modules created (plan approval = review). Pages and guard stay in T-03 (O-7). Deviations reported in the session log below: pending-revoke key in secure storage (not preferences, so `shared_preferences` was not kept), pass-through use-case tests vs. ordering assertions in repository tests, extra tests beyond the 56 planned. |
 | T-03 | App shell: router, theme, localization | PENDING | Theme waits for Q-029 (design inputs). Also mounts the F01 pages and the guard from T-02 (O-7). |
 | T-04 | Profile and availability | PENDING | `PATCH /availability` shape is PENDING_SHAPE |
 | T-05 | Active job read, polling, local cache | PENDING | Active-job response shape is PENDING_SHAPE |
@@ -49,4 +49,17 @@ Session log, December 1, 2026 (planning of T-02; no code written):
 - The plan puts the F01 pages and the router guard into T-03 (O-7), because localization and the router are T-03's scope and `AGENTS.md` forbids hard-coded text.
 - New open questions for the owner: O-2 (any-403 as deactivated), O-3 (device_name omitted), O-4 (revoke retry at next app start), O-5 (sign-out-everywhere offline), O-6 (hand-written parsing until Q-012), O-7 (the page split).
 - T-00 B, C, D remain blocked on Q-001, the CI provider, and the environment URL values.
+
+Session log, December 2, 2026 (implementation of T-02):
+
+- Owner approved the T-02 plan and chose the proposed answers for O-2 to O-7 (recorded in `DECISIONS.md` section 4b). TDD red then green for every layer: domain 18 tests, core 11, data 25, blocs 15, DI 3, plus the 57 existing tests.
+- Gate: `dart format --set-exit-if-changed .` → 68 files, 0 changed; `flutter analyze` → "No issues found!"; `flutter test --coverage` → 129 passed; `coverage/lcov.info` written.
+- Deliberate deviations, all reported to the owner:
+  1. The pending sign-out revoke token (O-4) is kept in secure storage under `auth_pending_revoke_token`, not in a `shared_preferences` flag. The value is a token, and `ARCHITECTURE.md` section 6 keeps tokens in secure storage only. `shared_preferences` was therefore not kept as a dependency (the plan had added it).
+  2. Use-case tests are pass-through tests: `SignOut` cannot prove clear-before-revoke without reaching into the repository, so the ordering assertions ("clear before revoke", "server-first", "retry then clear") live in `auth_repository_impl_test.dart`. Test names were adjusted to the behaviour actually proven.
+  3. Extra tests beyond the 56 planned: an empty-token reject, `listSessions` mapping, sign-out success vs. pending, sign-out-everywhere order, the repository expiry-clears-token case, and the initial `AuthUnknown` state.
+  4. DI order follows the dependency direction: the Bloc tests (plan layer 4) were written before the DI tests (layer 3), because registration of the blocs needs the bloc classes.
+- Test 24 still records the agreed temporary gap: the two auth DELETEs carry no `Idempotency-Key` until T-06's interceptor exists.
+- Still DRAFT: every document under `PROJECT_DOCUMENTATION/` and `DECISIONS.md`. Implementation continues on chat approval only; nothing is owner-VERIFIED.
+- Next: T-03 (router, theme, localization) mounts the F01 pages and the guard; it waits on Q-029 for theme inputs and on Q-001 for tablets/orientation.
 
