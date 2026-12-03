@@ -10,15 +10,17 @@ void main() {
   setUp(() => repository = FakeAuthRepository());
   tearDown(() => repository.dispose());
 
-  test('RestoreSession reports signed in when the repository holds a token',
-      () async {
-    repository.restoreResult = const SignedInActivated();
+  test(
+    'RestoreSession reports signed in when the repository holds a token',
+    () async {
+      repository.restoreResult = const SignedInActivated();
 
-    final state = await RestoreSession(repository)();
+      final state = await RestoreSession(repository)();
 
-    expect(repository.restoreCalls, 1);
-    expect(state, const SignedInActivated());
-  });
+      expect(repository.restoreCalls, 1);
+      expect(state, const SignedInActivated());
+    },
+  );
 
   test('RestoreSession reports signed out when it holds none', () async {
     final state = await RestoreSession(repository)();

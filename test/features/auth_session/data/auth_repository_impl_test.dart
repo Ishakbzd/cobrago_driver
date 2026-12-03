@@ -102,25 +102,27 @@ void main() {
     verify(() => tokenStore.writeToken('new-token')).called(1);
   });
 
-  test('a 401 on sign-in maps to UnauthenticatedFailure and stores nothing',
-      () async {
-    when(
-      () => remote.signIn(
-        identifier: any(named: 'identifier'),
-        password: any(named: 'password'),
-      ),
-    ).thenThrow(
-      _error(401, _fixture('test/fixtures/api/errors/unauthenticated.json')),
-    );
+  test(
+    'a 401 on sign-in maps to UnauthenticatedFailure and stores nothing',
+    () async {
+      when(
+        () => remote.signIn(
+          identifier: any(named: 'identifier'),
+          password: any(named: 'password'),
+        ),
+      ).thenThrow(
+        _error(401, _fixture('test/fixtures/api/errors/unauthenticated.json')),
+      );
 
-    final result = await repository.signIn(
-      identifier: 'driver@example.com',
-      password: 'wrong',
-    );
+      final result = await repository.signIn(
+        identifier: 'driver@example.com',
+        password: 'wrong',
+      );
 
-    expect(result, const Failure<void>(UnauthenticatedFailure()));
-    verifyNever(() => tokenStore.writeToken(any()));
-  });
+      expect(result, const Failure<void>(UnauthenticatedFailure()));
+      verifyNever(() => tokenStore.writeToken(any()));
+    },
+  );
 
   test('a 422 maps to ValidationFailure with the field errors', () async {
     when(
@@ -236,24 +238,28 @@ void main() {
     expect(events, isEmpty);
   });
 
-  test('sign-out-everywhere clears the token after the server succeeds',
-      () async {
-    final events = <String>[];
-    when(() => tokenStore.readToken()).thenAnswer((_) async => 'stored-token');
-    when(() => tokenStore.clearToken()).thenAnswer((_) async {
-      events.add('clear');
-    });
-    when(() => remote.signOutEverywhere(token: 'stored-token')).thenAnswer((
-      _,
-    ) async {
-      events.add('revoke');
-    });
+  test(
+    'sign-out-everywhere clears the token after the server succeeds',
+    () async {
+      final events = <String>[];
+      when(
+        () => tokenStore.readToken(),
+      ).thenAnswer((_) async => 'stored-token');
+      when(() => tokenStore.clearToken()).thenAnswer((_) async {
+        events.add('clear');
+      });
+      when(() => remote.signOutEverywhere(token: 'stored-token')).thenAnswer((
+        _,
+      ) async {
+        events.add('revoke');
+      });
 
-    final result = await repository.signOutEverywhere();
+      final result = await repository.signOutEverywhere();
 
-    expect(result, const Success<void>(null));
-    expect(events, ['revoke', 'clear']);
-  });
+      expect(result, const Success<void>(null));
+      expect(events, ['revoke', 'clear']);
+    },
+  );
 
   test('a pending revoke is retried once at the next bootstrap and cleared '
       'either way', () async {
@@ -301,38 +307,44 @@ void main() {
     verifyNever(() => tokenStore.clearToken());
   });
 
-  test('no token value ever reaches a log line on a full sign-in roundtrip',
-      () async {
-    final output = CapturingLogOutput();
-    final adapter = CapturingHttpAdapter(
-      statusCode: 200,
-      body: _fixture('test/fixtures/api/auth/login_success.json'),
-    );
-    final dio = const DioFactory().create(
-      config: AppConfig.fromMap({
-        'APP_ENV': 'dev',
-        'API_BASE_URL': 'https://api.example.com',
-      }),
-      authInterceptor: AuthInterceptor(
+  test(
+    'no token value ever reaches a log line on a full sign-in roundtrip',
+    () async {
+      final output = CapturingLogOutput();
+      final adapter = CapturingHttpAdapter(
+        statusCode: 200,
+        body: _fixture('test/fixtures/api/auth/login_success.json'),
+      );
+      final dio = const DioFactory().create(
+        config: AppConfig.fromMap({
+          'APP_ENV': 'dev',
+          'API_BASE_URL': 'https://api.example.com',
+        }),
+        authInterceptor: AuthInterceptor(
+          tokenStore: tokenStore,
+          signals: signals,
+        ),
+        logger: AppLogger(
+          name: 'http',
+          level: AppLogLevel.debug,
+          output: output,
+        ),
+      )..httpClientAdapter = adapter;
+      final wired = AuthRepositoryImpl(
+        remote: AuthRemoteDataSource(dio),
         tokenStore: tokenStore,
         signals: signals,
-      ),
-      logger: AppLogger(name: 'http', level: AppLogLevel.debug, output: output),
-    )..httpClientAdapter = adapter;
-    final wired = AuthRepositoryImpl(
-      remote: AuthRemoteDataSource(dio),
-      tokenStore: tokenStore,
-      signals: signals,
-    );
+      );
 
-    await wired.signIn(identifier: 'driver@example.com', password: 'pw');
+      await wired.signIn(identifier: 'driver@example.com', password: 'pw');
 
-    expect(output.lines, isNotEmpty);
-    expect(
-      output.lines.where(
-        (line) => line.contains('1|auth-fixture-token-value'),
-      ),
-      isEmpty,
-    );
-  });
+      expect(output.lines, isNotEmpty);
+      expect(
+        output.lines.where(
+          (line) => line.contains('1|auth-fixture-token-value'),
+        ),
+        isEmpty,
+      );
+    },
+  );
 }

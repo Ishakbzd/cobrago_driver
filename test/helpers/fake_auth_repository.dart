@@ -23,6 +23,7 @@ class FakeAuthRepository implements AuthRepository {
 
   String? lastIdentifier;
   String? lastPassword;
+
   /// When set, a sign-in waits for this before answering, so a test can hold
   /// one submission in flight.
   Completer<void>? signInGate;

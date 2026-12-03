@@ -123,29 +123,30 @@ void main() {
   test('no auth call carries an Idempotency-Key', () async {
     final cases =
         <({String name, Object body, Future<void> Function(Dio) run})>[
-      (
-        name: 'login',
-        body: _fixture('test/fixtures/api/auth/login_success.json'),
-        run: (dio) => AuthRemoteDataSource(
-          dio,
-        ).signIn(identifier: 'driver@example.com', password: 'pw'),
-      ),
-      (
-        name: 'sessions',
-        body: _fixture('test/fixtures/api/auth/sessions.json'),
-        run: (dio) => AuthRemoteDataSource(dio).listSessions(),
-      ),
-      (
-        name: 'sign-out',
-        body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
-        run: (dio) => AuthRemoteDataSource(dio).signOut(token: 't'),
-      ),
-      (
-        name: 'sign-out-everywhere',
-        body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
-        run: (dio) => AuthRemoteDataSource(dio).signOutEverywhere(token: 't'),
-      ),
-    ];
+          (
+            name: 'login',
+            body: _fixture('test/fixtures/api/auth/login_success.json'),
+            run: (dio) => AuthRemoteDataSource(
+              dio,
+            ).signIn(identifier: 'driver@example.com', password: 'pw'),
+          ),
+          (
+            name: 'sessions',
+            body: _fixture('test/fixtures/api/auth/sessions.json'),
+            run: (dio) => AuthRemoteDataSource(dio).listSessions(),
+          ),
+          (
+            name: 'sign-out',
+            body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
+            run: (dio) => AuthRemoteDataSource(dio).signOut(token: 't'),
+          ),
+          (
+            name: 'sign-out-everywhere',
+            body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
+            run: (dio) =>
+                AuthRemoteDataSource(dio).signOutEverywhere(token: 't'),
+          ),
+        ];
 
     for (final scenario in cases) {
       final adapter = CapturingHttpAdapter(

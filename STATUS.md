@@ -8,8 +8,8 @@ The agent updates this file. It is the memory of the project across sessions. St
 | --- | --- | --- | --- |
 | T-00 | Project skeleton, lints, CI, flavors | DONE | Split A done and committed (`7c0fa11`): strict lints, `AppConfig`, bootstrap + placeholder app, README, gate commands. Splits B, C and D remain BLOCKED: B waits on Q-001 (platforms, minimum OS, orientation), C on the CI provider and which workflows are allowed, D on the dev/staging/prod `API_BASE_URL` values. No manifest, gradle or CI file was touched. |
 | T-01 | Core network, envelope, error mapping | IN PROGRESS | Owner approved T-00/T-01 (chat, 2026-12-01). Write-ahead: `lib/core/{error,money,time,logging,network}/*.dart`, `test/core/{error,money,time,logging,network}/*_test.dart`, `test/helpers/*.dart`, `test/fixtures/api/{errors,envelope}/*.json`, `pubspec.yaml`, `pubspec.lock`. Protected modules created with owner approval. |
-| T-02 | Secure storage and auth (login, sessions) | PENDING | |
-| T-03 | App shell: router, theme, localization | PENDING | Theme waits for Q-029 (design inputs) |
+| T-02 | Secure storage and auth (login, sessions) | IN PROGRESS | Owner approved the plan (chat, December 2, 2026); O-2 to O-7 answered with the proposals (`DECISIONS.md` section 4b). Write-ahead: `lib/core/storage/token_store.dart`, `lib/core/network/{auth_interceptor,session_signals}.dart`, `lib/core/di/injector.dart`, `lib/features/auth_session/{domain,data,presentation}/*.dart`, `test/features/auth_session/**/*_test.dart`, `test/core/{storage,network,di}/*_test.dart`, `test/helpers/fake_auth_repository.dart`, `test/fixtures/api/auth/*.json`, `lib/main.dart`, `pubspec.yaml`. Protected: `core/storage` and the auth interceptor created (plan approval = review). |
+| T-03 | App shell: router, theme, localization | PENDING | Theme waits for Q-029 (design inputs). Also mounts the F01 pages and the guard from T-02 (O-7). |
 | T-04 | Profile and availability | PENDING | `PATCH /availability` shape is PENDING_SHAPE |
 | T-05 | Active job read, polling, local cache | PENDING | Active-job response shape is PENDING_SHAPE |
 | T-06 | Outbox (offline queue) core | PENDING | |
@@ -41,3 +41,12 @@ Session log, December 1, 2026 (implementation of T-00 split A and T-01):
 - Deliberate deviations from the T-01 plan, both reported: the `Clock` interface gained `since(DateTime)` because the analyzer's `one_member_abstracts` rule rejected a one-method interface, and test 26 (unknown code on 409) asserts `UnknownFailure` instead of being left unwritten, because the mapper still has to return something for that case. O-1 records the question.
 - Still DRAFT: every document under `PROJECT_DOCUMENTATION/`, and `DECISIONS.md`. Implementation continues on the owner's chat approval only; nothing is owner-VERIFIED.
 - Not enforced: the coverage floor (no approved lcov tool), and the `core/storage` token store, `core/sync` outbox and `core/error` mapper final review do not exist beyond the mapper.
+
+Session log, December 1, 2026 (planning of T-02; no code written):
+
+- Baseline re-verified before planning: tree clean and in sync with `origin/main`; `flutter analyze` → "No issues found!"; `flutter test` → 57 tests passed.
+- Drafted `PROJECT_DOCUMENTATION/05_IMPLEMENTATION_PLAN/tasks/T-02_auth_session.md` (plan-task mode): token store, auth interceptor, session signals, the `auth_session` feature behind the UI, DI, 56 named tests, contract rows 1 to 4.
+- The plan puts the F01 pages and the router guard into T-03 (O-7), because localization and the router are T-03's scope and `AGENTS.md` forbids hard-coded text.
+- New open questions for the owner: O-2 (any-403 as deactivated), O-3 (device_name omitted), O-4 (revoke retry at next app start), O-5 (sign-out-everywhere offline), O-6 (hand-written parsing until Q-012), O-7 (the page split).
+- T-00 B, C, D remain blocked on Q-001, the CI provider, and the environment URL values.
+

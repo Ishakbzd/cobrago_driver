@@ -7,7 +7,9 @@ import 'package:flutter_test/flutter_test.dart';
 Map<String, dynamic> _data() {
   final envelope =
       jsonDecode(
-            File('test/fixtures/api/auth/login_success.json').readAsStringSync(),
+            File(
+              'test/fixtures/api/auth/login_success.json',
+            ).readAsStringSync(),
           )
           as Map<String, dynamic>;
   return envelope['data'] as Map<String, dynamic>;

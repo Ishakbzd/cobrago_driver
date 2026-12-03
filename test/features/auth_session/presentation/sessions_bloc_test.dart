@@ -39,8 +39,9 @@ void main() {
   blocTest<SessionsBloc, SessionsState>(
     'LoadSessions emits loading then the failure on a network error',
     build: () {
-      repository.listSessionsResult =
-          const Failure<List<DeviceSession>>(NetworkFailure());
+      repository.listSessionsResult = const Failure<List<DeviceSession>>(
+        NetworkFailure(),
+      );
       return SessionsBloc(listSessions: ListSessions(repository));
     },
     act: (bloc) => bloc.add(const LoadSessions()),

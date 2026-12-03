@@ -29,8 +29,9 @@ void main() {
   });
 
   test('ListSessions returns the failure unchanged', () async {
-    repository.listSessionsResult =
-        const Failure<List<DeviceSession>>(NetworkFailure());
+    repository.listSessionsResult = const Failure<List<DeviceSession>>(
+      NetworkFailure(),
+    );
 
     final result = await ListSessions(repository)();
 

@@ -35,26 +35,30 @@ void main() {
 
   tearDown(() => signals.dispose());
 
-  test('a stored token is attached as the Authorization bearer header',
-      () async {
-    when(() => tokenStore.readToken()).thenAnswer((_) async => 'stored-token');
-    final dio = _plainDio()
-      ..interceptors.add(
-        AuthInterceptor(tokenStore: tokenStore, signals: signals),
+  test(
+    'a stored token is attached as the Authorization bearer header',
+    () async {
+      when(
+        () => tokenStore.readToken(),
+      ).thenAnswer((_) async => 'stored-token');
+      final dio = _plainDio()
+        ..interceptors.add(
+          AuthInterceptor(tokenStore: tokenStore, signals: signals),
+        );
+      final adapter = CapturingHttpAdapter(
+        statusCode: 200,
+        body: _fixture('test/fixtures/api/envelope/success_object.json'),
       );
-    final adapter = CapturingHttpAdapter(
-      statusCode: 200,
-      body: _fixture('test/fixtures/api/envelope/success_object.json'),
-    );
-    dio.httpClientAdapter = adapter;
+      dio.httpClientAdapter = adapter;
 
-    await dio.get<Object?>('/sessions');
+      await dio.get<Object?>('/sessions');
 
-    expect(
-      adapter.lastRequest!.headers['Authorization'],
-      'Bearer stored-token',
-    );
-  });
+      expect(
+        adapter.lastRequest!.headers['Authorization'],
+        'Bearer stored-token',
+      );
+    },
+  );
 
   test('no Authorization header is attached to POST /auth/login', () async {
     when(() => tokenStore.readToken()).thenAnswer((_) async => 'stored-token');
@@ -97,8 +101,7 @@ void main() {
     );
   });
 
-  test('a 401 on a protected route emits the session-expired signal',
-      () async {
+  test('a 401 on a protected route emits the session-expired signal', () async {
     when(() => tokenStore.readToken()).thenAnswer((_) async => null);
     final emitted = <SessionSignal>[];
     final subscription = signals.signals.listen(emitted.add);
@@ -167,29 +170,37 @@ void main() {
     await subscription.cancel();
   });
 
-  test('the token never appears in the log output on a full roundtrip',
-      () async {
-    const token = '1|auth-fixture-token-value';
-    when(() => tokenStore.readToken()).thenAnswer((_) async => token);
-    final output = CapturingLogOutput();
-    final dio = const DioFactory().create(
-      config: AppConfig.fromMap({
-        'APP_ENV': 'dev',
-        'API_BASE_URL': 'https://api.example.com',
-      }),
-      authInterceptor: AuthInterceptor(
-        tokenStore: tokenStore,
-        signals: signals,
-      ),
-      logger: AppLogger(name: 'http', level: AppLogLevel.debug, output: output),
-    )..httpClientAdapter = CapturingHttpAdapter(
-      statusCode: 200,
-      body: _fixture('test/fixtures/api/envelope/success_object.json'),
-    );
+  test(
+    'the token never appears in the log output on a full roundtrip',
+    () async {
+      const token = '1|auth-fixture-token-value';
+      when(() => tokenStore.readToken()).thenAnswer((_) async => token);
+      final output = CapturingLogOutput();
+      final dio =
+          const DioFactory().create(
+              config: AppConfig.fromMap({
+                'APP_ENV': 'dev',
+                'API_BASE_URL': 'https://api.example.com',
+              }),
+              authInterceptor: AuthInterceptor(
+                tokenStore: tokenStore,
+                signals: signals,
+              ),
+              logger: AppLogger(
+                name: 'http',
+                level: AppLogLevel.debug,
+                output: output,
+              ),
+            )
+            ..httpClientAdapter = CapturingHttpAdapter(
+              statusCode: 200,
+              body: _fixture('test/fixtures/api/envelope/success_object.json'),
+            );
 
-    await dio.get<Object?>('/sessions');
+      await dio.get<Object?>('/sessions');
 
-    expect(output.lines, isNotEmpty);
-    expect(output.lines.where((line) => line.contains(token)), isEmpty);
-  });
+      expect(output.lines, isNotEmpty);
+      expect(output.lines.where((line) => line.contains(token)), isEmpty);
+    },
+  );
 }

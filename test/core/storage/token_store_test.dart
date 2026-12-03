@@ -14,24 +14,29 @@ void main() {
     tokenStore = TokenStore(storage);
   });
 
-  test('the token store writes and reads through flutter_secure_storage',
-      () async {
-    when(
-      () => storage.write(key: any(named: 'key'), value: any(named: 'value')),
-    ).thenAnswer((_) async {});
-    when(
-      () => storage.read(key: any(named: 'key')),
-    ).thenAnswer((_) async => 'stored-token');
+  test(
+    'the token store writes and reads through flutter_secure_storage',
+    () async {
+      when(
+        () => storage.write(
+          key: any(named: 'key'),
+          value: any(named: 'value'),
+        ),
+      ).thenAnswer((_) async {});
+      when(
+        () => storage.read(key: any(named: 'key')),
+      ).thenAnswer((_) async => 'stored-token');
 
-    await tokenStore.writeToken('stored-token');
-    final read = await tokenStore.readToken();
+      await tokenStore.writeToken('stored-token');
+      final read = await tokenStore.readToken();
 
-    expect(read, 'stored-token');
-    verify(
-      () => storage.write(key: 'auth_token', value: 'stored-token'),
-    ).called(1);
-    verify(() => storage.read(key: 'auth_token')).called(1);
-  });
+      expect(read, 'stored-token');
+      verify(
+        () => storage.write(key: 'auth_token', value: 'stored-token'),
+      ).called(1);
+      verify(() => storage.read(key: 'auth_token')).called(1);
+    },
+  );
 
   test('clear removes the token', () async {
     when(
@@ -45,7 +50,10 @@ void main() {
 
   test('the pending-revoke token is kept under its own secure key', () async {
     when(
-      () => storage.write(key: any(named: 'key'), value: any(named: 'value')),
+      () => storage.write(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
     ).thenAnswer((_) async {});
     when(
       () => storage.read(key: any(named: 'key')),
@@ -74,7 +82,10 @@ void main() {
 
   test('the token store keeps the token in secure storage only', () async {
     when(
-      () => storage.write(key: any(named: 'key'), value: any(named: 'value')),
+      () => storage.write(
+        key: any(named: 'key'),
+        value: any(named: 'value'),
+      ),
     ).thenAnswer((_) async {});
 
     await tokenStore.writeToken('stored-token');

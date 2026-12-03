@@ -52,6 +52,5 @@ class AuthInterceptor extends Interceptor {
     handler.next(err);
   }
 
-  bool _isLogin(RequestOptions options) =>
-      options.uri.path.endsWith(loginPath);
+  bool _isLogin(RequestOptions options) => options.uri.path.endsWith(loginPath);
 }

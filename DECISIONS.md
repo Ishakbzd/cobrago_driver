@@ -128,6 +128,19 @@ The owner answered in the planning conversation. The answers are copied here so 
 | F-4 | Story D-1 mentions a licence number and document on the profile. D-128 and D-167 defer and hide licence data. | DRV-F02 shows no licence data. |
 | F-5 | Real FCM, Stripe, Firebase and SMTP are the owner's final phase (D-149, D-150). End-to-end device tests before then run against fakes. | Plan T-15 with a fake push; repeat against the real provider before release. |
 
+### 4b. T-02 plan answers (owner, December 2, 2026)
+
+The owner approved the T-02 plan and chose the proposed answer for O-2 to O-7. These are plan-approval answers recorded here; the protected modules and the scope split they enable are reviewed by the plan approval.
+
+| ID | Answer | Effect |
+| --- | --- | --- |
+| O-2 | Follow F01: any 403 on a protected Driver route signals deactivation; revisit when T-04+ separates job-level 403 cases. | `auth_interceptor.dart` emits the deactivated signal on any 403 (except none: login has no 403 case in scope). |
+| O-3 | Omit `device_name` from login in v1. | No `device_info_plus`; request sends `identifier` and `password` only. |
+| O-4 | Retry a failed sign-out revoke once at the next app start, using a non-secret `shared_preferences` flag. | `AuthRepositoryImpl` records/clears `revoke_pending`; bootstrap retries it once. |
+| O-5 | Sign-out everywhere while offline fails and keeps the session. | Server-first: the local session clears only on success. |
+| O-6 | Hand-written `fromJson` for the two PARTIAL auth models until Q-012. | No `json_serializable`/`build_runner` codegen in T-02; models are small and will change. |
+| O-7 | T-02 is headless: pages and router guard move to T-03 with localization. | No sign-in/sessions/deactivated pages, no ARB, no `go_router` in T-02. |
+
 ## 6. Questions raised while implementing (agent, awaiting the owner)
 
 | ID | Question | State of the code | Blocks |
