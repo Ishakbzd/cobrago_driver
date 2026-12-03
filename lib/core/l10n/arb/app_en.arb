@@ -1,0 +1,161 @@
+{
+  "@@locale": "en",
+  "appTitle": "COBRAGO Driver",
+  "@appTitle": {
+    "description": "The application name shown on the home screen and the task switcher."
+  },
+  "signInTitle": "Sign in",
+  "@signInTitle": {
+    "description": "Title of the sign-in page."
+  },
+  "identifierLabel": "Email or phone number",
+  "@identifierLabel": {
+    "description": "Label of the single sign-in identifier field (I-23)."
+  },
+  "passwordLabel": "Password",
+  "@passwordLabel": {
+    "description": "Label of the password field."
+  },
+  "signInButton": "Sign in",
+  "@signInButton": {
+    "description": "The one primary action on the sign-in page."
+  },
+  "signInInvalid": "Check your sign-in details.",
+  "@signInInvalid": {
+    "description": "Shown on a 401 from sign-in; never says which part was wrong (DRV-F01 section 8)."
+  },
+  "signInNoRecovery": "No password recovery. Contact dispatch or an admin.",
+  "@signInNoRecovery": {
+    "description": "Explains that the Driver API has no password-recovery route (DRV-F01 section 2)."
+  },
+  "sessionExpiredMessage": "Your session expired. Sign in again.",
+  "@sessionExpiredMessage": {
+    "description": "Explanation shown above the sign-in form after a 401 on a protected route."
+  },
+  "validationFieldError": "Check this field.",
+  "@validationFieldError": {
+    "description": "Localized field error; the backend message is never displayed (I-16)."
+  },
+  "deactivatedTitle": "Account deactivated",
+  "@deactivatedTitle": {
+    "description": "Title of the deactivated screen (Q-021)."
+  },
+  "deactivatedMessage": "Your account is deactivated. Contact dispatch.",
+  "@deactivatedMessage": {
+    "description": "Body of the deactivated screen; sign-out is the only action (Q-021)."
+  },
+  "signOutButton": "Sign out",
+  "@signOutButton": {
+    "description": "The sign-out action and the confirmation button."
+  },
+  "homeSignedInMessage": "You are signed in.",
+  "@homeSignedInMessage": {
+    "description": "Placeholder home text until T-05 builds the real home (O-9)."
+  },
+  "sessionsTitle": "Device sessions",
+  "@sessionsTitle": {
+    "description": "Title of the sessions page and the settings action label."
+  },
+  "sessionsEmpty": "No device sessions.",
+  "@sessionsEmpty": {
+    "description": "Shown when the sessions list is empty."
+  },
+  "sessionCreated": "Signed in {date}",
+  "@sessionCreated": {
+    "description": "Created time of a device session, already formatted in Iqaluit time.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionLastUsed": "Last used {date}",
+  "@sessionLastUsed": {
+    "description": "Last-used time of a device session, already formatted in Iqaluit time.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionNeverUsed": "Never used",
+  "@sessionNeverUsed": {
+    "description": "Shown when a device session has no last-used time."
+  },
+  "signOutThisDevice": "Sign out this device",
+  "@signOutThisDevice": {
+    "description": "Secondary action on the sessions page; asks for confirmation."
+  },
+  "signOutEverywhere": "Sign out everywhere",
+  "@signOutEverywhere": {
+    "description": "Destructive action on the sessions page; asks for confirmation."
+  },
+  "signOutConfirmTitle": "Sign out?",
+  "@signOutConfirmTitle": {
+    "description": "Confirmation title for signing out this device."
+  },
+  "signOutConfirmBody": "You will need to sign in again.",
+  "@signOutConfirmBody": {
+    "description": "Confirmation body for signing out this device."
+  },
+  "signOutEverywhereConfirmTitle": "Sign out everywhere?",
+  "@signOutEverywhereConfirmTitle": {
+    "description": "Confirmation title for signing out every device."
+  },
+  "signOutEverywhereConfirmBody": "All devices will be signed out.",
+  "@signOutEverywhereConfirmBody": {
+    "description": "Confirmation body for signing out every device."
+  },
+  "cancelButton": "Cancel",
+  "@cancelButton": {
+    "description": "Dismisses a confirmation dialog without acting."
+  },
+  "retryButton": "Try again",
+  "@retryButton": {
+    "description": "Retries a failed read such as the sessions list."
+  },
+  "errorNetwork": "You are offline. Check your connection and try again.",
+  "@errorNetwork": {
+    "description": "NetworkFailure message."
+  },
+  "errorUnauthenticated": "Your session expired. Sign in again.",
+  "@errorUnauthenticated": {
+    "description": "UnauthenticatedFailure message outside the sign-in form."
+  },
+  "errorForbidden": "This action is not allowed for your account.",
+  "@errorForbidden": {
+    "description": "ForbiddenFailure message."
+  },
+  "errorNotFound": "This item is no longer available.",
+  "@errorNotFound": {
+    "description": "NotFoundFailure message."
+  },
+  "errorInvalidState": "The job has already moved on. Refresh to see the current step.",
+  "@errorInvalidState": {
+    "description": "InvalidStateFailure message."
+  },
+  "errorConflict": "That request is still running. Try again in a moment.",
+  "@errorConflict": {
+    "description": "ConflictFailure message."
+  },
+  "errorValidation": "Check the highlighted fields.",
+  "@errorValidation": {
+    "description": "ValidationFailure message outside a form with fields."
+  },
+  "errorIdempotencyMismatch": "Something went wrong sending that action. Try again.",
+  "@errorIdempotencyMismatch": {
+    "description": "IdempotencyMismatchFailure message."
+  },
+  "errorRateLimited": "Too many attempts. Try again in a moment.",
+  "@errorRateLimited": {
+    "description": "RateLimitedFailure message."
+  },
+  "errorServer": "The server is unavailable. Try again later.",
+  "@errorServer": {
+    "description": "ServerFailure message."
+  },
+  "errorUnknown": "Something went wrong. Try again.",
+  "@errorUnknown": {
+    "description": "UnknownFailure message."
+  }
+}
