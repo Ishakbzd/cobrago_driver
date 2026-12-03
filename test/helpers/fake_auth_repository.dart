@@ -27,6 +27,14 @@ class FakeAuthRepository implements AuthRepository {
   /// When set, a sign-in waits for this before answering, so a test can hold
   /// one submission in flight.
   Completer<void>? signInGate;
+
+  /// When set, the start-up restore waits for this, so a test can see the
+  /// splash while the store is still unread.
+  Completer<void>? restoreGate;
+
+  /// When set, the sessions read waits for this, so a test can see the
+  /// sessions page in its loading state.
+  Completer<void>? listSessionsGate;
   int signInCalls = 0;
   int signOutCalls = 0;
   int signOutEverywhereCalls = 0;
@@ -63,12 +71,16 @@ class FakeAuthRepository implements AuthRepository {
   @override
   Future<Result<List<DeviceSession>>> listSessions() async {
     listSessionsCalls++;
+    final gate = listSessionsGate;
+    if (gate != null) await gate.future;
     return listSessionsResult;
   }
 
   @override
   Future<AuthState> restoreSession() async {
     restoreCalls++;
+    final gate = restoreGate;
+    if (gate != null) await gate.future;
     return restoreResult;
   }
 
