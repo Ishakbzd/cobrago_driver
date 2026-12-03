@@ -1,0 +1,11 @@
+{
+  "success": true,
+  "message": "Signed in.",
+  "data": {
+    "token": "1|auth-fixture-token-value",
+    "account": {
+      "id": 7,
+      "type": "customer"
+    }
+  }
+}
