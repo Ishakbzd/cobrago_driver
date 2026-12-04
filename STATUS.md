@@ -12,7 +12,7 @@ The agent updates this file. It is the memory of the project across sessions. St
 | T-03 | App shell: router with guard, theme, localization, tablet layout, F01 pages | DONE | Owner approved the plan with "draft, approve, use proposal for OQ, execute" (chat, December 2, 2026); O-8 to O-16 answered (`DECISIONS.md` section 4c). Committed: plan/ledger `65d2eed`, foundations (theme, l10n, width classes, Iqaluit time, `pubspec.yaml` with approved `go_router`, `flutter_localizations`, `intl`, `timezone`), shell (router + guard + refresh bridge + DI) and the F01 pages. Gate: `flutter gen-l10n` clean, `dart format --set-exit-if-changed .` 0 changed, `flutter analyze` "No issues found!", `flutter test --coverage` 174 passed, `coverage/lcov.info` written. Generated localization is gitignored and regenerated (O-13). Deviations in the session log below. |
 | T-04 | Profile and availability | PENDING | `PATCH /availability` shape is PENDING_SHAPE |
 | T-05 | Active job read, polling, local cache | PENDING | Active-job response shape is PENDING_SHAPE |
-| T-06 | Outbox (offline queue) core | PENDING | |
+| T-06 | Outbox (offline queue) core | DONE | Owner approved the plan and O-17 to O-24 (chat, December 3, 2026); `DECISIONS.md` section 4d. Committed: packages `2bda105`, engine `f957674`, interceptor `cbef07f`, auth keys `9eb35c6`, DI `b28a80b`, docs in the ledger commit. Gate: `flutter gen-l10n` clean, `dart run build_runner build` clean, `dart format --set-exit-if-changed .` 0 changed, `flutter analyze` "No issues found!", `flutter test --coverage` 224 passed (174 baseline + 51 new - the one T-02 no-key test replaced by O-23), `coverage/lcov.info` written. Deviations in the session log below. Worker registered but not started (O-18). |
 | T-07 | Delivery flow (slice 1) | PENDING | Delivery route shapes are PENDING_SHAPE |
 | T-08 | Ride flow and elder fare (slice 2) | PENDING | `confirm-elder-fare` is PENDING_SHAPE |
 | T-09 | Offline payment record | PENDING | |
@@ -77,4 +77,20 @@ Session log, December 2, 2026 (implementation of T-03):
 - `pubspec.yaml` changed as planned and approved: `go_router`, `flutter_localizations` (SDK), `intl` (0.20.2, the SDK-pinned version), `timezone`, and `generate: true`.
 - Still DRAFT: every document under `PROJECT_DOCUMENTATION/` and `DECISIONS.md`. Implementation continues on chat approval only; nothing is owner-VERIFIED.
 - Next: T-04 (profile and availability) is blocked on its PENDING_SHAPE route; T-06 (outbox) and T-02's idempotency gap are the nearest unblocked work, and T-00 B/C/D still wait on Q-001, the CI provider and the environment URLs.
+
+Session log, December 3, 2026 (implementation of T-06):
+
+- Owner approved the plan and O-17 to O-24 (recorded in `DECISIONS.md` section 4d). TDD red then green per group: toolchain 1, retry policy 2 to 3, failure policy 4 to 13, id generator 14, registry 15 to 16, facade 17 to 20, store 21 to 29, worker 30 to 41, ticker 42, media 43, interceptor 44 to 47, auth keys 48 to 49, DI 50 to 51.
+- Toolchain risk 1 cleared first: sqlite3 3.5.2 build hooks run under `flutter test` on this Windows host (test 1 green before any schema work).
+- Gate: `flutter gen-l10n` clean; `dart run build_runner build` clean; `dart format --set-exit-if-changed .` 120 files, 0 changed; `flutter analyze` "No issues found!"; `flutter test --coverage` 224 passed (174 baseline + 51 new - the T-02 "no auth call carries an Idempotency-Key" test replaced by O-23); `coverage/lcov.info` written. The coverage floor is still unenforceable (T-00 open question).
+- Deliberate deviations, all reported to the owner:
+  1. O-17's newest proposed versions do not resolve against the pinned Flutter SDK (`sqlite3 3.9.2` -> `hooks 2.2` -> `record_use` -> `meta ^1.19` vs the SDK's `meta 1.17.0`; `drift_dev 2.35.x`/`build_runner 2.17.1` need `analyzer >=13` -> `meta ^1.18.3`). Shipped inside O-17's intent: `sqlite3 ">=3.5.2 <3.6.0"`, `drift ^2.34.0` (2.34.4), `drift_dev 2.34.0`, `build_runner 2.15.1`. Recorded in `DECISIONS.md` section 4d.
+  2. Drift's generated super constructor names its executor parameter `e`, so `OutboxDatabase` takes `super.e` (the plan's `QueryExecutor executor` tripped `matching_super_parameters`/`use_super_parameters`); drift also rejects a custom `primaryKey` beside `autoIncrement`, so `sequence` is the implicit primary key and `id` is `text().unique()`, as the plan's row shape already implied.
+  3. `MediaFiles` is a one-method port and carries an inline `// ignore: one_member_abstracts`: deleting is the whole approved port; a second member would be invented API. (Same class of deviation as T-01's `Clock.since`.)
+  4. `build_runner 2.15.1` removed the plan's `--delete-conflicting-outputs` flag; the gate runs the plain build, which prints a one-line notice that the flag no longer exists.
+  5. `LocalMediaFiles.delete` catches `FileSystemException` instead of `exists()` + `delete()` (`avoid_slow_async_io`); a missing file is already deleted.
+- Drift prints a debug-only "database created multiple times" warning in the two file-reopen tests, which deliberately construct a second instance to prove restart recovery (tests 21 and 22). Harmless; no `driftRuntimeOptions` global was touched.
+- The worker stays registered and unstarted in production (O-18/O-21): nothing enqueues until T-07, and no driver id exists until Q-012 is answered.
+- Still DRAFT: every document under `PROJECT_DOCUMENTATION/` and `DECISIONS.md`. Implementation continues on chat approval only; nothing is owner-VERIFIED.
+- Next: T-04, T-05, T-07 and T-08 wait on PENDING_SHAPE routes; T-00 B/C/D wait on Q-001, the CI provider and the environment URLs; O-1 still blocks only later 409 routes.
 

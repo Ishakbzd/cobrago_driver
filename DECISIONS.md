@@ -162,6 +162,32 @@ change they enable is reviewed by the same approval.
 Q-001 remains open and does not block this task: T-03 touches no manifest, locks no orientation and
 adapts to every width. Q-029 remains answered as neutral until design inputs arrive.
 
+### 4d. T-06 plan answers (owner, December 3, 2026)
+
+The owner approved the T-06 plan and chose every proposed answer. These are plan-approval answers;
+the `pubspec.yaml` additions, the new `core/sync` module and the change to `core/network` are
+reviewed by the same approval.
+
+| ID | Answer | Effect |
+| --- | --- | --- |
+| O-17 | Add `drift ^2.35.4`, `sqlite3 ^3.9.2` (replaces the end-of-life `sqlite3_flutter_libs` named in `TECH_STACK.md`), `uuid ^4.6.0`, `path_provider ^2.1.5` and `path ^1.9.1`; dev `drift_dev ^2.35.3`, `build_runner ^2.17.1` and `fake_async ^1.3.3`. | The outbox uses drift over SQLite 3.x; SQLite is bundled by the package's build hooks. |
+| O-18 | The driver id is a required caller input. The worker only sends the started driver's rows; another driver's rows are never sent, counted or deleted. The production worker is registered and not started until the first producer (T-07). | Rows are driver-scoped without inventing the Q-012 account shape. |
+| O-19 | Retry: 2 s base, doubling, 5 min cap, +/-20 % jitter from an injected `Random`; a 15 s tick while a session is started; no attempt limit; 429 follows the same schedule, no `Retry-After` parsing until the backend documents the header. | Deterministic policy with an injectable random for tests. |
+| O-20 | A 403 pauses the outbox, rejects the in-flight row and announces it; the deactivated screen stays driven by the auth interceptor (O-2). An unknown failure is kept, retried and logged as a defect, never dropped. | No action is silently lost. |
+| O-21 | T-06 ships the engine and its triggers only: enqueue wake-up, ticker, `start`/`stop`. Connectivity, app resume and sign-in starts, the pending indicator, the overlay, the sign-out warning and the rejected-action screen land with the first producer. | Engine is proven with fake handlers; no UI. |
+| O-22 | drift's generated file is not committed; the gate runs `dart run build_runner build`. | Same rule as O-13. |
+| O-23 | The two auth `DELETE`s now carry one `Idempotency-Key` per sign-out action, closing the T-02 gap. T-02's "no auth call carries a key" test is rewritten to the approved behaviour. | Every mutating call carries a key (P-06, I-14). |
+| O-24 | T-06 does not need Q-023: the outbox freezes the producer's payload and records only `created_at` for display and ordering. | Q-023 stays with the routes that carry a client time (T-07, T-08, T-10). |
+
+Implementation deviation on O-17's versions, reported rather than silently applied: the newest proposed
+versions do not resolve against the pinned Flutter SDK. `sqlite3 3.9.2` pulls `hooks 2.2` ->
+`record_use` -> `meta ^1.19`, incompatible with the SDK's pinned `meta 1.17.0`; `drift_dev 2.35.x`
+and `build_runner 2.17.1` need `analyzer >=13`, which needs `meta ^1.18.3`. Resolved and shipped:
+`sqlite3 ">=3.5.2 <3.6.0"`, `drift ^2.34.0` (2.34.4), `drift_dev 2.34.0`, `build_runner 2.15.1`;
+`uuid 4.6.0`, `path_provider 2.1.6`, `path 1.9.1` and `fake_async 1.3.3` as proposed. Same
+packages, same purpose; the pins stay inside O-17's intent and the build hooks are proven green by
+test 1.
+
 ## 6. Questions raised while implementing (agent, awaiting the owner)
 
 | ID | Question | State of the code | Blocks |
