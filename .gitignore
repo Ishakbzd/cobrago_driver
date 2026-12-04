@@ -33,6 +33,7 @@ migrate_working_dir/
 /build/
 /coverage/
 /lib/core/l10n/generated/
+/lib/core/sync/drift/outbox_database.g.dart
 
 # Symbolication related
 app.*.symbols
