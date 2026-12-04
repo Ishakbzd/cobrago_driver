@@ -9,6 +9,7 @@ import 'package:cobrago_driver/core/network/auth_interceptor.dart';
 import 'package:cobrago_driver/core/network/dio_factory.dart';
 import 'package:cobrago_driver/core/network/session_signals.dart';
 import 'package:cobrago_driver/core/storage/token_store.dart';
+import 'package:cobrago_driver/core/sync/id_generator.dart';
 import 'package:cobrago_driver/features/auth_session/data/auth_remote_data_source.dart';
 import 'package:cobrago_driver/features/auth_session/data/auth_repository_impl.dart';
 import 'package:cobrago_driver/features/auth_session/data/device_session_model.dart';
@@ -25,6 +26,16 @@ import '../../../helpers/capturing_log_output.dart';
 class MockAuthRemoteDataSource extends Mock implements AuthRemoteDataSource {}
 
 class MockTokenStore extends Mock implements TokenStore {}
+
+class _SequentialIdGenerator implements IdGenerator {
+  int _next = 0;
+
+  @override
+  String newId() => 'id-${++_next}';
+
+  @override
+  String newKey() => 'key-${++_next}';
+}
 
 Map<String, dynamic> _fixture(String path) {
   return jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -54,16 +65,19 @@ void main() {
   late MockAuthRemoteDataSource remote;
   late MockTokenStore tokenStore;
   late SessionSignals signals;
+  late _SequentialIdGenerator idGenerator;
   late AuthRepositoryImpl repository;
 
   setUp(() {
     remote = MockAuthRemoteDataSource();
     tokenStore = MockTokenStore();
     signals = SessionSignals();
+    idGenerator = _SequentialIdGenerator();
     repository = AuthRepositoryImpl(
       remote: remote,
       tokenStore: tokenStore,
       signals: signals,
+      idGenerator: idGenerator,
     );
 
     when(() => tokenStore.readToken()).thenAnswer((_) async => null);
@@ -201,7 +215,12 @@ void main() {
     ).thenAnswer((_) async {
       events.add('pending');
     });
-    when(() => remote.signOut(token: 'stored-token')).thenThrow(_offline());
+    when(
+      () => remote.signOut(
+        token: 'stored-token',
+        idempotencyKey: any(named: 'idempotencyKey'),
+      ),
+    ).thenThrow(_offline());
 
     final result = await repository.signOut();
 
@@ -212,7 +231,12 @@ void main() {
   test('sign-out on a reachable server clears the token and leaves no pending '
       'revoke', () async {
     when(() => tokenStore.readToken()).thenAnswer((_) async => 'stored-token');
-    when(() => remote.signOut(token: 'stored-token')).thenAnswer((_) async {});
+    when(
+      () => remote.signOut(
+        token: 'stored-token',
+        idempotencyKey: any(named: 'idempotencyKey'),
+      ),
+    ).thenAnswer((_) async {});
 
     final result = await repository.signOut();
 
@@ -229,7 +253,10 @@ void main() {
       events.add('clear');
     });
     when(
-      () => remote.signOutEverywhere(token: 'stored-token'),
+      () => remote.signOutEverywhere(
+        token: 'stored-token',
+        idempotencyKey: any(named: 'idempotencyKey'),
+      ),
     ).thenThrow(_offline());
 
     final result = await repository.signOutEverywhere();
@@ -248,9 +275,12 @@ void main() {
       when(() => tokenStore.clearToken()).thenAnswer((_) async {
         events.add('clear');
       });
-      when(() => remote.signOutEverywhere(token: 'stored-token')).thenAnswer((
-        _,
-      ) async {
+      when(
+        () => remote.signOutEverywhere(
+          token: 'stored-token',
+          idempotencyKey: any(named: 'idempotencyKey'),
+        ),
+      ).thenAnswer((_) async {
         events.add('revoke');
       });
 
@@ -261,13 +291,47 @@ void main() {
     },
   );
 
+  test('each sign-out action gets its own key from the generator', () async {
+    when(() => tokenStore.readToken()).thenAnswer((_) async => 'stored-token');
+    when(
+      () => remote.signOut(
+        token: any(named: 'token'),
+        idempotencyKey: any(named: 'idempotencyKey'),
+      ),
+    ).thenAnswer((_) async {});
+    when(
+      () => remote.signOutEverywhere(
+        token: any(named: 'token'),
+        idempotencyKey: any(named: 'idempotencyKey'),
+      ),
+    ).thenAnswer((_) async {});
+
+    await repository.signOut();
+    await repository.signOutEverywhere();
+
+    verify(
+      () => remote.signOut(token: 'stored-token', idempotencyKey: 'key-1'),
+    ).called(1);
+    verify(
+      () => remote.signOutEverywhere(
+        token: 'stored-token',
+        idempotencyKey: 'key-2',
+      ),
+    ).called(1);
+  });
+
   test('a pending revoke is retried once at the next bootstrap and cleared '
       'either way', () async {
     final events = <String>[];
     when(
       () => tokenStore.readPendingRevokeToken(),
     ).thenAnswer((_) async => 'pending-token');
-    when(() => remote.signOut(token: 'pending-token')).thenThrow(_offline());
+    when(
+      () => remote.signOut(
+        token: 'pending-token',
+        idempotencyKey: any(named: 'idempotencyKey'),
+      ),
+    ).thenThrow(_offline());
     when(() => tokenStore.clearPendingRevokeToken()).thenAnswer((_) async {
       events.add('cleared');
     });
@@ -334,6 +398,7 @@ void main() {
         remote: AuthRemoteDataSource(dio),
         tokenStore: tokenStore,
         signals: signals,
+        idGenerator: idGenerator,
       );
 
       await wired.signIn(identifier: 'driver@example.com', password: 'pw');

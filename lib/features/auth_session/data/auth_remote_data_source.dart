@@ -1,3 +1,4 @@
+import 'package:cobrago_driver/core/network/idempotency_interceptor.dart';
 import 'package:cobrago_driver/features/auth_session/data/device_session_model.dart';
 import 'package:cobrago_driver/features/auth_session/data/sign_in_response_model.dart';
 import 'package:dio/dio.dart';
@@ -34,18 +35,31 @@ class AuthRemoteDataSource {
     ];
   }
 
-  Future<void> signOut({required String token}) {
-    return _delete('/auth/sessions/current', token);
+  Future<void> signOut({
+    required String token,
+    required String idempotencyKey,
+  }) {
+    return _delete('/auth/sessions/current', token, idempotencyKey);
   }
 
-  Future<void> signOutEverywhere({required String token}) {
-    return _delete('/auth/sessions', token);
+  Future<void> signOutEverywhere({
+    required String token,
+    required String idempotencyKey,
+  }) {
+    return _delete('/auth/sessions', token, idempotencyKey);
   }
 
-  Future<void> _delete(String path, String token) async {
+  Future<void> _delete(
+    String path,
+    String token,
+    String idempotencyKey,
+  ) async {
     await _dio.delete<Object?>(
       path,
-      options: Options(headers: {'Authorization': 'Bearer $token'}),
+      options: Options(
+        headers: {'Authorization': 'Bearer $token'},
+        extra: {IdempotencyInterceptor.extraKey: idempotencyKey},
+      ),
     );
   }
 

@@ -3,6 +3,7 @@ import 'package:cobrago_driver/core/error/result.dart';
 import 'package:cobrago_driver/core/network/dio_error_mapper.dart';
 import 'package:cobrago_driver/core/network/session_signals.dart';
 import 'package:cobrago_driver/core/storage/token_store.dart';
+import 'package:cobrago_driver/core/sync/id_generator.dart';
 import 'package:cobrago_driver/features/auth_session/data/auth_remote_data_source.dart';
 import 'package:cobrago_driver/features/auth_session/domain/auth_repository.dart';
 import 'package:cobrago_driver/features/auth_session/domain/auth_state.dart';
@@ -18,15 +19,18 @@ class AuthRepositoryImpl implements AuthRepository {
     required AuthRemoteDataSource remote,
     required TokenStore tokenStore,
     required SessionSignals signals,
+    required IdGenerator idGenerator,
   }) : _remote = remote,
        _tokenStore = tokenStore,
-       _signals = signals;
+       _signals = signals,
+       _idGenerator = idGenerator;
 
   static const DioErrorMapper _errorMapper = DioErrorMapper();
 
   final AuthRemoteDataSource _remote;
   final TokenStore _tokenStore;
   final SessionSignals _signals;
+  final IdGenerator _idGenerator;
 
   @override
   Future<Result<void>> signIn({
@@ -54,7 +58,10 @@ class AuthRepositoryImpl implements AuthRepository {
     if (token == null) return const Success<void>(null);
 
     try {
-      await _remote.signOut(token: token);
+      await _remote.signOut(
+        token: token,
+        idempotencyKey: _idGenerator.newKey(),
+      );
     } on DioException {
       // The driver is signed out either way; the revoke is retried once at
       // the next app start (O-4).
@@ -69,7 +76,10 @@ class AuthRepositoryImpl implements AuthRepository {
     if (token == null) return const Success<void>(null);
 
     try {
-      await _remote.signOutEverywhere(token: token);
+      await _remote.signOutEverywhere(
+        token: token,
+        idempotencyKey: _idGenerator.newKey(),
+      );
     } on DioException catch (error) {
       return Failure<void>(_errorMapper.map(error));
     }
@@ -127,7 +137,10 @@ class AuthRepositoryImpl implements AuthRepository {
     if (token == null) return;
 
     try {
-      await _remote.signOut(token: token);
+      await _remote.signOut(
+        token: token,
+        idempotencyKey: _idGenerator.newKey(),
+      );
     } on DioException {
       // Best effort, once per start (O-4); the pending key is cleared anyway.
     }

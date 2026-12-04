@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:cobrago_driver/core/config/app_config.dart';
 import 'package:cobrago_driver/core/network/auth_interceptor.dart';
 import 'package:cobrago_driver/core/network/dio_factory.dart';
+import 'package:cobrago_driver/core/network/idempotency_interceptor.dart';
 import 'package:cobrago_driver/core/network/session_signals.dart';
 import 'package:cobrago_driver/core/storage/token_store.dart';
 import 'package:cobrago_driver/features/auth_session/data/auth_remote_data_source.dart';
@@ -26,6 +27,7 @@ Dio _dio() {
       'APP_ENV': 'dev',
       'API_BASE_URL': 'https://api.example.com',
     }),
+    idempotencyInterceptor: const IdempotencyInterceptor(),
   );
 }
 
@@ -92,7 +94,10 @@ void main() {
     );
     final source = AuthRemoteDataSource(_dio()..httpClientAdapter = adapter);
 
-    await source.signOut(token: 'revoked-token');
+    await source.signOut(
+      token: 'revoked-token',
+      idempotencyKey: 'sign-out-key',
+    );
 
     expect(adapter.lastRequest!.method, 'DELETE');
     expect(adapter.lastRequest!.uri.path, endsWith('/auth/sessions/current'));
@@ -100,6 +105,7 @@ void main() {
       adapter.lastRequest!.headers['Authorization'],
       'Bearer revoked-token',
     );
+    expect(adapter.lastRequest!.headers['Idempotency-Key'], 'sign-out-key');
   });
 
   test('sign-out-everywhere sends DELETE to /auth/sessions with the explicit '
@@ -110,7 +116,10 @@ void main() {
     );
     final source = AuthRemoteDataSource(_dio()..httpClientAdapter = adapter);
 
-    await source.signOutEverywhere(token: 'revoked-token');
+    await source.signOutEverywhere(
+      token: 'revoked-token',
+      idempotencyKey: 'sign-out-everywhere-key',
+    );
 
     expect(adapter.lastRequest!.method, 'DELETE');
     expect(adapter.lastRequest!.uri.path, endsWith('/auth/sessions'));
@@ -118,48 +127,60 @@ void main() {
       adapter.lastRequest!.headers['Authorization'],
       'Bearer revoked-token',
     );
+    expect(
+      adapter.lastRequest!.headers['Idempotency-Key'],
+      'sign-out-everywhere-key',
+    );
   });
 
-  test('no auth call carries an Idempotency-Key', () async {
-    final cases =
-        <({String name, Object body, Future<void> Function(Dio) run})>[
-          (
-            name: 'login',
-            body: _fixture('test/fixtures/api/auth/login_success.json'),
-            run: (dio) => AuthRemoteDataSource(
-              dio,
-            ).signIn(identifier: 'driver@example.com', password: 'pw'),
-          ),
-          (
-            name: 'sessions',
-            body: _fixture('test/fixtures/api/auth/sessions.json'),
-            run: (dio) => AuthRemoteDataSource(dio).listSessions(),
-          ),
-          (
-            name: 'sign-out',
-            body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
-            run: (dio) => AuthRemoteDataSource(dio).signOut(token: 't'),
-          ),
-          (
-            name: 'sign-out-everywhere',
-            body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
-            run: (dio) =>
-                AuthRemoteDataSource(dio).signOutEverywhere(token: 't'),
-          ),
-        ];
+  test('the two sign-out calls carry a distinct key each, and sign-in and the '
+      'session list carry none', () async {
+    final loginAdapter = CapturingHttpAdapter(
+      statusCode: 200,
+      body: _fixture('test/fixtures/api/auth/login_success.json'),
+    );
+    await AuthRemoteDataSource(
+      _dio()..httpClientAdapter = loginAdapter,
+    ).signIn(identifier: 'driver@example.com', password: 'pw');
+    expect(
+      loginAdapter.lastRequest!.headers.containsKey('Idempotency-Key'),
+      isFalse,
+    );
 
-    for (final scenario in cases) {
-      final adapter = CapturingHttpAdapter(
-        statusCode: 200,
-        body: scenario.body,
-      );
-      await scenario.run(_dio()..httpClientAdapter = adapter);
+    final sessionsAdapter = CapturingHttpAdapter(
+      statusCode: 200,
+      body: _fixture('test/fixtures/api/auth/sessions.json'),
+    );
+    await AuthRemoteDataSource(
+      _dio()..httpClientAdapter = sessionsAdapter,
+    ).listSessions();
+    expect(
+      sessionsAdapter.lastRequest!.headers.containsKey('Idempotency-Key'),
+      isFalse,
+    );
 
-      expect(
-        adapter.lastRequest!.headers.containsKey('Idempotency-Key'),
-        isFalse,
-        reason: '${scenario.name} must not carry a key until T-06',
-      );
-    }
+    final signOutAdapter = CapturingHttpAdapter(
+      statusCode: 200,
+      body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
+    );
+    await AuthRemoteDataSource(
+      _dio()..httpClientAdapter = signOutAdapter,
+    ).signOut(token: 't', idempotencyKey: 'sign-out-key');
+    expect(
+      signOutAdapter.lastRequest!.headers['Idempotency-Key'],
+      'sign-out-key',
+    );
+
+    final everywhereAdapter = CapturingHttpAdapter(
+      statusCode: 200,
+      body: _fixture('test/fixtures/api/envelope/success_null_data.json'),
+    );
+    await AuthRemoteDataSource(
+      _dio()..httpClientAdapter = everywhereAdapter,
+    ).signOutEverywhere(token: 't', idempotencyKey: 'everywhere-key');
+    expect(
+      everywhereAdapter.lastRequest!.headers['Idempotency-Key'],
+      'everywhere-key',
+    );
   });
 }
