@@ -1,9 +1,19 @@
+import 'dart:io';
+
 import 'package:cobrago_driver/core/config/app_config.dart';
 import 'package:cobrago_driver/core/di/injector.dart';
 import 'package:cobrago_driver/core/network/auth_interceptor.dart';
 import 'package:cobrago_driver/core/network/envelope_interceptor.dart';
+import 'package:cobrago_driver/core/network/idempotency_interceptor.dart';
 import 'package:cobrago_driver/core/network/logging_interceptor.dart';
 import 'package:cobrago_driver/core/storage/token_store.dart';
+import 'package:cobrago_driver/core/sync/id_generator.dart';
+import 'package:cobrago_driver/core/sync/outbox.dart';
+import 'package:cobrago_driver/core/sync/outbox_action_registry.dart';
+import 'package:cobrago_driver/core/sync/outbox_retry_policy.dart';
+import 'package:cobrago_driver/core/sync/outbox_store.dart';
+import 'package:cobrago_driver/core/sync/outbox_worker.dart';
+import 'package:cobrago_driver/core/time/clock.dart';
 import 'package:cobrago_driver/core/time/iqaluit_time.dart';
 import 'package:cobrago_driver/features/auth_session/domain/auth_repository.dart';
 import 'package:cobrago_driver/features/auth_session/domain/list_sessions.dart';
@@ -30,24 +40,36 @@ AppConfig _config() => AppConfig.fromMap({
 void main() {
   late MockSecureStorage storage;
   late GetIt container;
+  late Directory outboxDirectory;
 
-  setUp(() {
+  setUp(() async {
     storage = MockSecureStorage();
     when(
       () => storage.read(key: any(named: 'key')),
     ).thenAnswer((_) async => null);
     container = GetIt.asNewInstance();
+    outboxDirectory = await Directory.systemTemp.createTemp('injector-test');
   });
 
-  tearDown(() => container.reset());
+  tearDown(() async {
+    await container.reset();
+    if (outboxDirectory.existsSync()) {
+      await outboxDirectory.delete(recursive: true);
+    }
+  });
 
-  test('bootstrap registers the token store, Dio, the auth repository and '
-      'both blocs', () async {
-    await configureDependencies(
+  Future<void> bootstrap() {
+    return configureDependencies(
       config: _config(),
       secureStorage: storage,
       container: container,
+      outboxDirectory: outboxDirectory.path,
     );
+  }
+
+  test('bootstrap registers the token store, Dio, the auth repository and '
+      'both blocs', () async {
+    await bootstrap();
 
     expect(container.isRegistered<TokenStore>(), isTrue);
     expect(container.isRegistered<Dio>(), isTrue);
@@ -64,11 +86,7 @@ void main() {
   });
 
   test('bootstrap retries a pending sign-out revoke once', () async {
-    await configureDependencies(
-      config: _config(),
-      secureStorage: storage,
-      container: container,
-    );
+    await bootstrap();
 
     expect(container.isRegistered<TokenStore>(), isTrue);
     verify(
@@ -78,11 +96,7 @@ void main() {
 
   test('the registered Dio keeps the documented base URL and interceptor '
       'order', () async {
-    await configureDependencies(
-      config: _config(),
-      secureStorage: storage,
-      container: container,
-    );
+    await bootstrap();
 
     final dio = container<Dio>();
 
@@ -95,5 +109,33 @@ void main() {
     expect(auth, isNonNegative);
     expect(auth, lessThan(envelope));
     expect(envelope, lessThan(logging));
+  });
+
+  test('bootstrap registers the outbox, its worker, the retry policy and the '
+      'key generator', () async {
+    await bootstrap();
+
+    expect(container.isRegistered<Clock>(), isTrue);
+    expect(container.isRegistered<IdGenerator>(), isTrue);
+    expect(container.isRegistered<OutboxStore>(), isTrue);
+    expect(container.isRegistered<OutboxActionRegistry>(), isTrue);
+    expect(container.isRegistered<OutboxRetryPolicy>(), isTrue);
+    expect(container.isRegistered<OutboxWorker>(), isTrue);
+    expect(container.isRegistered<Outbox>(), isTrue);
+    expect(container<OutboxWorker>().isPaused, isFalse);
+  });
+
+  test('the registered Dio carries the idempotency interceptor between auth '
+      'and envelope', () async {
+    await bootstrap();
+
+    final chain = container<Dio>().interceptors;
+    final auth = chain.indexWhere((i) => i is AuthInterceptor);
+    final idempotency = chain.indexWhere((i) => i is IdempotencyInterceptor);
+    final envelope = chain.indexWhere((i) => i is EnvelopeInterceptor);
+
+    expect(auth, isNonNegative);
+    expect(idempotency, greaterThan(auth));
+    expect(idempotency, lessThan(envelope));
   });
 }
