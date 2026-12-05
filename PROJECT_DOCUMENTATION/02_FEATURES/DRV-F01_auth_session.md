@@ -25,7 +25,7 @@ Driver only. Accounts are created by admins (BR-053), so there is no sign-up. Th
 4. **Session expired:** returns to sign-in with a short explanation; unsent actions are kept (T-SEC-02).
 
 ## 4. Routes used
-Rows 1 to 4 of the contract map. `device_name` is optional; propose the device model name (Q-012 and privacy review at T-02).
+Rows 1 to 4 of the contract map. `device_name` is optional and omitted in v1 (O-3).
 
 ## 5. Domain
 - Entities: `AuthState` (signedOut, signedInActivated, signedInDeactivated, sessionExpired), `DeviceSession`.
@@ -42,7 +42,7 @@ Sign-in needs a connection and says so. Sign-out always succeeds locally; the se
 422 field errors; 401 on sign-in means wrong details and shows "Check your sign-in details" without saying which part was wrong; 429 shows the try-again message; network shows the offline message. On any other screen a 401 means session expired.
 
 ## 9. Tests (TDD order)
-Use cases with a fake repository; `SignIn` stores nothing itself; model parse of the sign-in fixture (token read, `account` ignored until Q-012); repository maps 401, 422, 429; token store contract test; `AuthBloc` sequences, including expiry keeping the outbox (T-SEC-02), deactivation (T-SEC-03), no token in logs (T-SEC-01); sign-in page widget states.
+Use cases with a fake repository; `SignIn` stores nothing itself; model parse of the sign-in fixture (token read; `account` parsed to the approved driver shape when a task needs the driver id, `DECISIONS.md` section 4e); repository maps 401, 422, 429; token store contract test; `AuthBloc` sequences, including expiry keeping the outbox (T-SEC-02), deactivation (T-SEC-03), no token in logs (T-SEC-01); sign-in page widget states.
 
 ## 10. Acceptance criteria
 - Given valid details, when the driver signs in, then the token is stored securely and the home screen shows.
@@ -51,4 +51,4 @@ Use cases with a fake repository; `SignIn` stores nothing itself; model parse of
 - Given sign-out with no connection, when the driver confirms, then the local session is cleared at once.
 
 ## 11. Open questions
-Q-012 (account shape), Q-021 (deactivated screen). The token lives 30 days with no refresh (I-23).
+Q-021 (deactivated screen; O-16 fixed the shape). Q-012 (account shape) was answered on December 4, 2026 (`DECISIONS.md` section 4e). The token lives 30 days with no refresh (I-23).

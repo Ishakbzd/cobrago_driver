@@ -22,7 +22,7 @@ Driver only. The driver cannot edit car or licence (BR-053, I-02). Car details a
 One page: name, contact, car make, model, colour, plate, account status. No edit control anywhere (T-RULE-04). Pull to refresh.
 
 ## 4. Routes used
-Row 5. Response shape is PARTIAL (Q-004): the screen fields above are a request to the owner.
+Row 5, APPROVED_SHAPE (section 4.1 of the API contract map).
 
 ## 5. Domain
 Entity `DriverProfile`; contract `ProfileRepository`; use case `GetProfile`.
@@ -37,11 +37,11 @@ Served from the cache with an "offline, last updated" marker.
 403 shows the deactivated screen through the session logic, not locally. Others use the standard map.
 
 ## 9. Tests
-Use case; fixture parse (after Q-004); repository caches the last good value; Bloc cache and offline states; widget has no editable fields.
+Use case; fixture parse; repository caches the last good value; Bloc cache and offline states; widget has no editable fields.
 
 ## 10. Acceptance criteria
 - Given a signed-in driver, when the profile opens, then name, car and plate show and none is editable.
 - Given no connection, when the profile opens, then the last profile shows with an offline marker.
 
 ## 11. Open questions
-Q-004.
+None. Q-004 was answered on December 4, 2026 (`DECISIONS.md` section 4e).

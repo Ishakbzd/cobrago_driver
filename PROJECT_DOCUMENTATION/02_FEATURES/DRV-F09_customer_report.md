@@ -22,7 +22,7 @@ Driver. The context must be a ride or delivery assigned to this driver and to th
 From the job screen: "Report customer": reason, optional description, send. A "My reports" list with reason, date and status (`open`, `reviewed`). Until history exists, only the active job can be the context (Q-028).
 
 ## 4. Routes used
-Rows 17 and 18 (APPROVED_SHAPE). The customer id comes from the active job (Q-004).
+Rows 17 and 18 (APPROVED_SHAPE). The customer id comes from the approved job DTO (`API_CONTRACT_MAP.md` section 4.3).
 
 ## 5. Domain
 Entities `CustomerReport`, `ReportStatus`. Contract `ReportRepository`. Use cases `ReportCustomer`, `ListMyReports` (paginated).
@@ -44,4 +44,4 @@ Model parse from the approved fixtures; use cases; repository pagination; reason
 - Given a reason of 101 characters, when the driver sends, then the form shows a field error and nothing is sent.
 
 ## 11. Open questions
-Q-004, Q-028.
+Q-028.

@@ -22,7 +22,7 @@ Driver. Dispatch by radio is the primary channel; these shortcuts are a convenie
 A row of large buttons on the job screens: "Call customer" (number from the job), "Call dispatch", "Text dispatch", and "Emergency" (separate, with a confirmation). A button is shown only when its number is known. The unreachable flow highlights "Call dispatch" (DRV-F06).
 
 ## 4. Routes used
-None. The customer number comes from the active job (Q-004). The dispatch and emergency numbers come from a source to be decided (Q-010).
+None. The customer number comes from the approved job DTO (`API_CONTRACT_MAP.md` section 4.3). The dispatch and emergency numbers come from a source to be decided (Q-010).
 
 ## 5. Domain
 Entity `PhoneNumber` (E.164 value object). Port `Dialer` (call, text). Use case `OpenDialer`.

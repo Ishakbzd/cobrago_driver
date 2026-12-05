@@ -23,10 +23,10 @@ Driver only. One active job at most (BR-051). Assignment is manual (BR-050): the
 - **Job present:** the home screen switches to the ride or delivery flow (DRV-F05, DRV-F06) driven by the job type.
 - **Job taken away:** a short notice "This job is no longer assigned to you" and return to the no-job screen.
 - **Offline:** the last known job with an offline marker.
-An audible or repeating alert on assignment is OPEN (Q-017). The `driver_job_assigned` push (I-24) triggers an immediate refresh; the job shown always comes from the server.
+An audible or repeating alert on assignment is not used in v1: the push plays the system notification sound and the screen changes (Q-017 answer). The `driver_job_assigned` push (I-24) triggers an immediate refresh; the job shown always comes from the server.
 
 ## 4. Routes used
-Row 8 (PARTIAL, Q-004). `data` is null when there is no job.
+Row 8, APPROVED_SHAPE (section 4.3 of the API contract map). `data` is null when there is no job.
 
 ## 5. Domain
 Entities: `ActiveJob` (type ride or delivery, id, status, driver snapshot, plus the fields in `API_CONTRACT_MAP.md` section 4), `JobType`. Contract `ActiveJobRepository`. Use cases `GetActiveJob`, `WatchActiveJob` (polling stream), `CacheActiveJob`. Other features depend on the `ActiveJob` entity only (ARCHITECTURE section 11).
@@ -49,4 +49,4 @@ Entity derivations; use cases; polling with `fakeAsync` (interval from Q-002, pa
 - Given no connection, when the app is open, then the last known job shows with an offline marker and only legal next steps.
 
 ## 11. Open questions
-Q-002, Q-004, Q-017.
+None. Q-002 was answered on December 1, 2026; Q-004 and Q-017 on December 4, 2026 (`DECISIONS.md` sections 4a and 4e).

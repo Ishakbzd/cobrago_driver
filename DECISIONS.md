@@ -70,26 +70,17 @@ Status OPEN unless stated. "Narrowed" means a backend decision answered part of 
 | --- | --- | --- | --- |
 | Q-001 | Which tablets and OS (Android, iOS, both), minimum OS versions, and orientation (landscape, portrait, both)? | T-00, T-03 | No document says. FCM supports both platforms. |
 | Q-002 | Polling interval for `GET /active-job`, and does the app poll while offline with no job? Proposal: 15 seconds in the foreground when online or holding a job (the backend's own dispatch board polls every 15 seconds, D-185); none otherwise. The assignment push (I-24) also triggers an immediate refresh. Narrowed. | T-05 | ADR-016 chose polling without an interval. |
-| Q-004 | Response shapes are not defined for `GET /profile`, `GET /availability`, `GET /active-job`, ride advance, ride complete, offline payment and SOS (`data` is an unspecified object). D-128 and D-150 say the paths for profile, availability, active job, offline payment and SOS were approved into `driver.yaml`, but the file received leaves `data` unspecified. Please supply the current `driver.yaml`, or approve one DTO per route. | T-04, T-05, T-07, T-08, T-09, T-11 | `driver.yaml` |
-| Q-005 | Delivery routes (`advance`, `complete`, `unreachable`) have approved specs but no shape in the OpenAPI received: field names for the target status, outcome, tip, and the multipart field for the proof photo. D-129 says these paths were approved into `driver.yaml`; the November 27 route table still lists them as undocumented. Please supply the current file. | T-07, T-10 | `driver.yaml`, D-129 |
-| Q-006 | `PATCH /availability`: request body and response shape. D-128 says the availability path was approved into `driver.yaml`; it is not in the file received. Please supply the current file. | T-04 | Undocumented route |
-| Q-007 | `POST /rides/{ride}/confirm-elder-fare`: the driver's confirmation writes `elder_fare_confirmed_at` (audited, admin read-only; D-134). Still needed: request and response shape, allowed ride states, and what the app shows afterward. Narrowed. | T-08 | Undocumented route |
+| Q-004 | Response shapes are still undefined for `POST /rides/{ride}/offline-payment` and `POST /sos` (`data` is an unspecified object). The rest of the original question (profile, availability, active job, ride advance and ride complete) was answered on December 4, 2026 (section 4e). | T-09, T-11 | `driver.yaml` |
+| Q-005 | The delivery `unreachable` route still has no approved shape: the multipart field for the proof photo and the response. `advance` and `complete` were answered on December 4, 2026 (section 4e). | T-10 | `driver.yaml`, D-129 |
 | Q-008 | Pay and earnings records are out of v1 (D-166, drivers are salaried) and work records are the admin-only availability log (D-033). Remaining question: is a ride and delivery history for the driver in v1? No route exists (the OpenAPI declares a history tag with no path). Narrowed. | T-16 | `driver.yaml` tags |
 | Q-009 | SOS is specified for rides only (`ride_id` required; alert job type is ride). Story D-7 does not restrict SOS to rides. Should SOS exist during a delivery? | T-11 | `RaiseSos.md`, `driver.yaml` |
 | Q-010 | Where do the dispatch phone number and the emergency-services shortcut come from (build config, backend, or profile)? Do the tablets place voice calls and send SMS through the Bell SIM? | T-14 | Story D-7 |
-| Q-011 | The backend records the tip inside the driver's completion call and the customer has no tip route (D-129, D-036). Confirm that the driver app collects the amount at completion (presets 500, 1000, 1500 cents or custom). Narrowed. | T-07, T-08 | BR-065, stories C-17, C-25 |
-| Q-012 | The `/auth/login` response reuses the customer `AccountResource` whose type is `customer`. What is the driver account shape (driver id, name, account status)? The identifier is one field, email or E.164 phone (I-23). | T-02 | `driver.yaml`, `customer.yaml` |
 | Q-014 | Unreachable customer: the backend refuses before 5 minutes. For the countdown the app needs the `on_the_way_to_customer_at` timestamp in the delivery DTO. Which error code is returned (VALIDATION_ERROR or WAIT_NOT_ELAPSED)? | T-10 | `RecordUnreachableCustomer.md` |
 | Q-015 | Proof photo limits (file types, maximum size) and whether the app should compress it before upload. | T-10 | L3 says "max size, allowed types" without values |
-| Q-017 | Is an audible or repeating alert wanted when a job is assigned? The stories say only that the job appears on the tablet. | T-05 | Story D-3 |
 | Q-018 | Crash reporting and analytics provider, if any (backend ADR-022 monitoring is open). | T-15 | ADR-022 |
 | Q-020 | Offline payment `amount_cents`: is it the fare the job shows (regular 9.99 or elder 9.49, with or without tax)? May the driver edit it? The record is allowed any time after assignment (I-26). Narrowed. | T-09 | Story D-4, `RecordOfflinePayment.md` |
 | Q-021 | A deactivated driver may sign in and the protected endpoints refuse them (I-23). Confirm the proposed screen: "account deactivated, contact dispatch", with sign-out as the only action. Narrowed. | T-02 | I-18 |
-| Q-022 | Maps: does the app open an external map application for the address, or show a map at all? Building numbers are primary and map data is partial. | T-07, T-08 | Story C-4, section 12 of the user stories |
-| Q-023 | Can the backend accept a client-side "occurred at" time for queued steps, so offline actions keep their real time? Today steps are stamped on receipt. | T-06, T-07, T-08, T-10 | `OFFLINE_AND_SYNC.md` section 12 |
-| Q-024 | `driver.yaml` lets `POST /rides/{ride}/advance` accept `completed`, while the approved `AdvanceRide` spec limits it to the three step statuses and gives completion to `/complete`. Which is right? The app will use `/complete` for completion unless told otherwise. | T-08 | `driver.yaml` vs `AdvanceRide.md` |
 | Q-025 | SOS body: `driver.yaml` has `ride_id`, `latitude`, `longitude` (strings); the `RaiseSos` spec's validation text still mentions a free-text `location`. Which fields are final? | T-11 | `driver.yaml` vs `RaiseSos.md` |
-| Q-026 | May a driver switch to offline while holding an active job? Nothing forbids it. Proposal: the app blocks it while a job is active. | T-04 | `SetDriverAvailability.md` |
 | Q-027 | May an offline payment be recorded more than once for a ride, or corrected? What does the server return on a second record? (Recording is allowed any time after assignment, I-26.) Narrowed. | T-09 | `driver.yaml` |
 | Q-028 | A customer report needs a ride or delivery assigned to the driver. Until history exists, only the active job can be the context. Is reporting after completion needed? | T-12 | Story D-9, Q-008 |
 | Q-029 | No design inputs exist. Please decide: brand colors (a seed color or palette), dark theme in v1, dynamic color (proposed off), Material 3 Expressive (proposed off), the icon set. Until answered the app uses a neutral Material 3 theme. | T-03 and every screen | `DESIGN_SYSTEM.md` |
@@ -188,8 +179,29 @@ and `build_runner 2.17.1` need `analyzer >=13`, which needs `meta ^1.18.3`. Reso
 packages, same purpose; the pins stay inside O-17's intent and the build hooks are proven green by
 test 1.
 
+### 4e. T-04, T-05, T-07 and T-08 answers (owner, December 4, 2026)
+
+The owner answered the blocking contract and product questions for the four tasks so their feature
+specs can be approved and planned. The approved request and response shapes are written into
+`PROJECT_DOCUMENTATION/03_API/API_CONTRACT_MAP.md` section 4; they are the contract until the backend
+publishes a `driver.yaml` that differs, and a difference is a new question here.
+
+| ID | Answer | Effect |
+| --- | --- | --- |
+| Q-004 (profile, availability, active job, ride advance, ride complete) | Approved one DTO per route as written in `API_CONTRACT_MAP.md` section 4. `GET /active-job` returns `data: null` or one job with a `ride` or `delivery` block; every job mutation returns the refreshed job in the same shape. | Models, fixtures and repositories may be written for T-04, T-05, T-07 and T-08. Offline payment and SOS stay open (same row, new scope). |
+| Q-005 (`advance`, `complete`) | `advance` body `{ "status": <target status> }`, `complete` body `{ "outcome": "handed_to_customer"|"left_in_safe_place", "tip_cents": 0 }`; both return the refreshed job DTO. | T-07 data layer may be written. `unreachable` stays open for T-10. |
+| Q-006 | `PATCH /availability` body `{ "status": "online"|"offline" }` with the Idempotency-Key; response and `GET /availability` both return `{ "status", "changed_at" }`. | T-04 `SetAvailability` data source may be written. |
+| Q-007 | `POST /rides/{ride}/confirm-elder-fare` takes an empty body `{}`, returns the refreshed job with `elder_fare_confirmed_at`; allowed from `assigned` until `on_the_way_to_dropoff`; repeating is idempotent. The button shows only for an elder fare that is not yet confirmed. | T-08 `ConfirmElderFare` data layer and UI rule. |
+| Q-011 | The driver enters the tip at completion for rides and deliveries; optional, presets 500, 1000, 1500 cents or a custom amount, 0 allowed, sent as `tip_cents`. | T-07 and T-08 completion screens. |
+| Q-012 | Driver account in `POST /auth/login`: `{ "id", "name", "email", "phone", "type": "driver", "account_status": "active"|"deactivated" }`. | T-02 keeps ignoring `account` for now; the driver id is persisted at sign-in by the first task that needs it (T-07, to start the outbox worker). |
+| Q-017 | No audible or repeating in-app alert in v1: the `driver_job_assigned` push plays the system notification sound and the screen changes. | T-05. |
+| Q-022 | No map integration and no new dependency in v1: address text with the building number first, plus copy. No coordinates in the job DTO. | T-07 and T-08 screens. "Open in maps" would need an approved `url_launcher`. |
+| Q-023 | The app sends no client `occurred_at` in v1; the server stamps receipt. Queued actions show locally as queued/sent, never a claimed server time. | T-06 already built to this (O-24); T-07, T-08, T-10 use it. |
+| Q-024 | Completion only through `/complete`; the app never sends `completed` to `/advance`. | T-08. |
+| Q-026 | The app blocks switching to offline while holding an active job and explains why. | T-04 toggle. |
+| O-1 | An unknown or absent `error_code` on 409 maps to `ConflictFailure` (retry the same key). Documented `INVALID_STATE` keeps "The job has changed". | `ErrorMapper` change lands with T-04, the first 409 route. |
+| Q-002 | Already answered December 1, 2026 (section 4a): poll every 15 s while online or holding a job. | T-05 polling Bloc. |
+
 ## 6. Questions raised while implementing (agent, awaiting the owner)
 
-| ID | Question | State of the code | Blocks |
-| --- | --- | --- | --- |
-| O-1 | `ERROR_MAP.md` says an unknown `error_code` maps to "the failure of its HTTP status class", but 409 has two documented failures (`INVALID_STATE`, `CONFLICT`) and a third case is recorded for `PATCH /availability` (same availability, no change). Which failure should an unknown or absent code on 409 produce? | `ErrorMapper` falls through to `UnknownFailure`; no 409-specific guess is made. `INVALID_STATE` and `CONFLICT` still map by code. | Only a later 409 route (T-04, T-07, T-08, T-09). Nothing in T-00 or T-01 depends on it. |
+No question is open. O-1 was answered on December 4, 2026 (section 4e).

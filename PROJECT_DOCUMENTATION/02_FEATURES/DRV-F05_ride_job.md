@@ -20,14 +20,14 @@ Driver, on the ride assigned to them. Steps in order (BR-024, I-05). Elder fare 
 
 ## 3. Screens and flow
 1. **Pickup page:** pickup address (building number first), details, instructions, passenger note, phone of the person riding, payment method, fare. Primary button: the single legal next step.
-2. **On the way to pickup, arrived at pickup, on the way to drop-off:** same page, the button changes. At arrival the page offers "Confirm elder fare" (Q-007).
+2. **On the way to pickup, arrived at pickup, on the way to drop-off:** same page, the button changes. At arrival the page offers "Confirm elder fare" for an unconfirmed elder fare (Q-007 answer).
 3. **Drop-off page:** address and instructions; primary button "Complete ride".
-4. **Completion:** shows the fare and, for terminal or cash, the recorded payment (DRV-F07). Tip entry: the completion call records the tip (I-29), so the driver enters it (to confirm: Q-011), with presets 500, 1000, 1500 cents and a custom amount.
+4. **Completion:** shows the fare and, for terminal or cash, the recorded payment (DRV-F07). Tip entry: the completion call records the tip (I-29), so the driver enters it (Q-011 answer), with presets 500, 1000, 1500 cents and a custom amount.
 5. **Summary:** the completed ride, then back to the no-job screen.
 The screen offers only the next legal step; no button for any other step exists (T-RULE-02).
 
 ## 4. Routes used
-Rows 9, 10 and 11 (PARTIAL, PARTIAL, PENDING_SHAPE). A call to `/advance` with `completed` is not used (Q-024); completion uses `/complete`.
+Rows 9, 10 and 11, all APPROVED_SHAPE (section 4.3 of the API contract map). A call to `/advance` with `completed` is not used (Q-024 answer); completion uses `/complete`.
 
 ## 5. Domain
 Entities: `Ride`, `RideStatus`, `RideStep`, `FareKind` (regular, elder), `Tip` (non-negative cents). Pure function `nextLegalStep(RideStatus)`. Contract `RideRepository`. Use cases `AdvanceRide`, `CompleteRide`, `ConfirmElderFare`.
@@ -42,7 +42,7 @@ All three actions are queueable. The screen shows the overlay state with a "wait
 409 refreshes the job and shows "The job has changed"; 403 or 404 shows "no longer assigned to you" through the active-job logic; 422 on a tip shows a field error.
 
 ## 9. Tests
-`nextLegalStep` for every status; use cases; models (after Q-004); repository enqueue on network failure and Idempotency-Key reuse (T-IDEM-01); Bloc double tap (T-IDEM-02); widget shows exactly one primary step button per status (T-RULE-02); tip validation.
+`nextLegalStep` for every status; use cases; models; repository enqueue on network failure and Idempotency-Key reuse (T-IDEM-01); Bloc double tap (T-IDEM-02); widget shows exactly one primary step button per status (T-RULE-02); tip validation.
 
 ## 10. Acceptance criteria
 - Given an assigned ride, when the driver taps "On the way to pickup", then the status becomes `on_the_way_to_pickup` and the next button is "Arrived at pickup".
@@ -51,4 +51,4 @@ All three actions are queueable. The screen shows the overlay state with a "wait
 - Given a ride, when the screen is open, then no decline, cancel or accept control exists.
 
 ## 11. Open questions
-Q-004, Q-007, Q-011, Q-024.
+None. Q-004, Q-007, Q-011, Q-022 and Q-024 were answered on December 4, 2026 (`DECISIONS.md` section 4e).

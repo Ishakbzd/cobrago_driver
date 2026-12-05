@@ -22,16 +22,16 @@ Driver sets availability; admins set account status; work status is derived and 
 A large toggle on the home screen with the current state and when it last changed. While a request is in flight the toggle is disabled and shows progress. No optimistic switching: the toggle follows the server answer.
 
 ## 4. Routes used
-Row 6 (`PATCH`, PENDING_SHAPE, Q-006) and row 7 (`GET`, PARTIAL). The `PATCH` needs an Idempotency-Key (component spec).
+Row 6 (`PATCH`) and row 7 (`GET`), both APPROVED_SHAPE (section 4.2 of the API contract map). The `PATCH` needs an Idempotency-Key (component spec).
 
 ## 5. Domain
-Entity `Availability` (online, offline, changedAt); contract `AvailabilityRepository`; use cases `GetAvailability`, `SetAvailability`. Until Q-006 is answered the data source for `SetAvailability` is not written.
+Entity `Availability` (online, offline, changedAt); contract `AvailabilityRepository`; use cases `GetAvailability`, `SetAvailability`.
 
 ## 6. Presentation
 `AvailabilityBloc`: `AvailabilityRequested`, `AvailabilityToggled`; droppable toggle handler; states loading, loaded, changing, failure.
 
 ## 7. Offline behavior
-Not queued (P-04). Offline, the toggle is disabled with an explanation. The last known value is shown from the cache.
+Not queued (P-04). Offline, the toggle is disabled with an explanation. The last known value is shown from the cache. While a job is active the app blocks switching to offline and explains why (Q-026 answer).
 
 ## 8. Errors
 403 inactive driver: deactivated screen. 409 same state: refresh and show the current value silently. Others standard.
@@ -45,4 +45,4 @@ Use cases; `Availability` entity; Bloc ignores a second toggle while one is in f
 - Given the server already holds the requested value, when the driver toggles, then the screen shows the current value without an error.
 
 ## 11. Open questions
-Q-006, Q-026 (offline while holding a job; proposal: blocked).
+None. Q-006 and Q-026 were answered on December 4, 2026 (`DECISIONS.md` section 4e).
