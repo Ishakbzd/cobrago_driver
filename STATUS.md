@@ -94,3 +94,9 @@ Session log, December 3, 2026 (implementation of T-06):
 - Still DRAFT: every document under `PROJECT_DOCUMENTATION/` and `DECISIONS.md`. Implementation continues on chat approval only; nothing is owner-VERIFIED.
 - Next: T-04, T-05, T-07 and T-08 wait on PENDING_SHAPE routes; T-00 B/C/D wait on Q-001, the CI provider and the environment URLs; O-1 still blocks only later 409 routes.
 
+Session log, December 4, 2026 (no code, task selection only):
+
+- Baseline re-verified on a clean tree: `flutter analyze` → "No issues found!"; `flutter test` → 224 passed.
+- `main` pushed to `origin/main` (`5d49d81..dafe879`), so all six T-06 commits are now shared.
+- No task started: every remaining task is blocked (PENDING_SHAPE, an open question, or a DRAFT feature spec that the owner has not approved). The owner was asked to choose between T-09, T-12, T-13, answering Q-004/Q-005/Q-006 first, or pushing; the owner chose the push.
+
